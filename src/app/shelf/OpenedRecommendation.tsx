@@ -2,7 +2,7 @@ import Link from 'next/link';
 import React from 'react';
 
 import ShellPrompt from '@/app/components/ShellPrompt';
-import { formatDateLine, type Recommendation } from '@/app/shelf/recommendation';
+import { finishedLine, type Recommendation } from '@/app/shelf/recommendation';
 
 const LINK_STYLE = 'text-teal hover:text-rust';
 
@@ -42,7 +42,7 @@ const OpenedRecommendation = ({
       <p className='mt-1 text-meta'>
         {recommendation.authors.join(', ')} · {recommendation.format}
       </p>
-      <p className='mt-0.5 text-meta'>{formatDateLine(recommendation)}</p>
+      <p className='mt-0.5 text-meta'>{finishedLine(recommendation)}</p>
       {recommendation.takeaway.split(PARAGRAPH_BREAK).map((paragraph, index) => (
         <p key={index} className='mt-2 font-sans text-sm leading-[1.6] text-copy'>{paragraph}</p>
       ))}

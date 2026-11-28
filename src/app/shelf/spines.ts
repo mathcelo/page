@@ -88,23 +88,23 @@ const titleHash = (title: string): number => {
 };
 
 /** Picks a 0-based option out of `count` from its own slice of the hash, so looks vary apart. */
-const dial = (hash: number, slice: number, count: number): number =>
+const pickFromHash = (hash: number, slice: number, count: number): number =>
   Math.floor(hash / 4 ** slice) % count;
 
 /** A spine 14 to 20 lines tall with one of the site colours for its frame. */
 export const spineLooks = (title: string): SpineLooks => {
   const hash = titleHash(title);
   return {
-    heightLines: SHORTEST_SPINE_LINES + dial(hash, 0, 4) * 2,
-    frameColour: FRAME_COLOURS[dial(hash, 1, FRAME_COLOURS.length)] ?? PALETTE.teal,
+    heightLines: SHORTEST_SPINE_LINES + pickFromHash(hash, 0, 4) * 2,
+    frameColour: FRAME_COLOURS[pickFromHash(hash, 1, FRAME_COLOURS.length)] ?? PALETTE.teal,
   };
 };
 
 /** About one book in six leans 6 to 12 degrees, either way. */
 const restingLean = (hash: number): number => {
-  if (dial(hash, 2, 6) !== 0) return 0;
-  const direction = dial(hash, 4, 2) === 0 ? 1 : -1;
-  return direction * (6 + dial(hash, 5, 4) * 2);
+  if (pickFromHash(hash, 2, 6) !== 0) return 0;
+  const direction = pickFromHash(hash, 4, 2) === 0 ? 1 : -1;
+  return direction * (6 + pickFromHash(hash, 5, 4) * 2);
 };
 
 /** Lean in degrees for each title in Shelf order, never two leaning books in a row. */

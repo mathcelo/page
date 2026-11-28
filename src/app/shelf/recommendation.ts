@@ -74,7 +74,7 @@ export const FORMAT_FACTS: Record<Format, FormatFacts> = {
  * Returns:
  *   "I read it in Nov 2026" for books and articles, "I watched it in Nov 2026" for talks.
  */
-export const formatDateLine = ({
+export const finishedLine = ({
   format,
   added,
 }: Pick<Recommendation, 'format' | 'added'>): string => {
