@@ -105,6 +105,15 @@ const readUrl = (frontmatter: Frontmatter, filename: string): string => {
   return value;
 };
 
+/** Marcelo's own notes leave `publisher` out, so naming him is a mistake in the file. */
+const readOtherPublisher = (frontmatter: Frontmatter, filename: string): string => {
+  const value = readRequiredText(frontmatter, 'publisher', filename);
+  if (value === AUTHOR_NAME) {
+    throw invalidField(filename, 'publisher', `absent on ${AUTHOR_NAME}'s own notes`);
+  }
+  return value;
+};
+
 /** A note with neither `publisher` nor `url` is Marcelo's; one with both links out. */
 const readNote = (filename: string, directory: string): Note => {
   const { content, data } = matter(fs.readFileSync(path.join(directory, filename), 'utf8'));
@@ -112,10 +121,15 @@ const readNote = (filename: string, directory: string): Note => {
   if (data.publisher === undefined && data.url === undefined) {
     return { ...fields, kind: 'own', publisher: AUTHOR_NAME, content };
   }
+  if (content.trim() !== '') {
+    throw new Error(
+      `${filename}: a note from another publisher must have no body; its text lives at its url`
+    );
+  }
   return {
     ...fields,
     kind: 'other-publisher',
-    publisher: readRequiredText(data, 'publisher', filename),
+    publisher: readOtherPublisher(data, filename),
     url: readUrl(data, filename),
   };
 };
@@ -144,20 +158,78 @@ export const readNotes = (directory: string = NOTES_CONTENT_DIRECTORY): Note[] =
 
 const isOwnNote = (note: Note): note is OwnNote => note.kind === 'own';
 
-/** Marcelo's notes, newest first: the only notes with a page on this site. */
+/**
+ * Reads Marcelo's notes: the only notes with a page on this site.
+ *
+ * Args:
+ *   directory: Folder holding the note files; defaults to the site's notes folder.
+ *
+ * Returns:
+ *   The notes Marcelo published, newest first.
+ *
+ * Raises:
+ *   Error: Any note in the folder fails the checks in `readNotes`.
+ */
 export const readOwnNotes = (directory: string = NOTES_CONTENT_DIRECTORY): OwnNote[] =>
   readNotes(directory).filter(isOwnNote);
 
-/** Notes marked `selected: true`, from any publisher, newest first. */
+/**
+ * Reads the notes marked `selected: true`, from any publisher.
+ *
+ * Args:
+ *   directory: Folder holding the note files; defaults to the site's notes folder.
+ *
+ * Returns:
+ *   The selected notes, newest first.
+ *
+ * Raises:
+ *   Error: Any note in the folder fails the checks in `readNotes`.
+ */
 export const readSelectedNotes = (directory: string = NOTES_CONTENT_DIRECTORY): Note[] =>
   readNotes(directory).filter((note) => note.selected);
 
+/**
+ * Finds one of Marcelo's notes by its slug.
+ *
+ * Args:
+ *   slug: The note's filename without the `.mdx` extension.
+ *   directory: Folder holding the note files; defaults to the site's notes folder.
+ *
+ * Returns:
+ *   The note with its body, or null when no note of Marcelo's has that slug. Notes from other
+ *   publishers have no page here, so their slugs also give null.
+ *
+ * Raises:
+ *   Error: Any note in the folder fails the checks in `readNotes`.
+ */
 export const readNoteBySlug = (
   slug: string,
   directory: string = NOTES_CONTENT_DIRECTORY
 ): OwnNote | null => readOwnNotes(directory).find((note) => note.slug === slug) ?? null;
 
-/** Formatted in UTC so output does not depend on the build machine's timezone. */
+/**
+ * Gives the address a note links to wherever it is listed.
+ *
+ * Args:
+ *   note: Any note.
+ *
+ * Returns:
+ *   `/notes/<slug>/` for Marcelo's notes, which have a page here; the note's url for notes from
+ *   other publishers.
+ */
+export const noteHref = (note: Note): string =>
+  note.kind === 'own' ? `/notes/${note.slug}/` : note.url;
+
+/**
+ * Formats a note's date for display, in UTC so output does not depend on the build machine's
+ * timezone.
+ *
+ * Args:
+ *   date: An ISO 8601 timestamp, as stored on a note.
+ *
+ * Returns:
+ *   A short US date such as "Jan 15, 2026".
+ */
 export const formatNoteDate = (date: string): string =>
   new Date(date).toLocaleDateString('en-US', {
     year: 'numeric',
@@ -165,3 +237,6 @@ export const formatNoteDate = (date: string): string =>
     day: 'numeric',
     timeZone: 'UTC',
   });
+
+/** Joins a note's tags into the one line shown beside it, such as "fun · 3D-Printer". */
+export const formatNoteTags = (tags: readonly string[]): string => tags.join(' · ');

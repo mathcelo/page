@@ -1,6 +1,6 @@
 import React from 'react';
 
-interface PostImageProps {
+interface NoteImageProps {
   src?: string;
   alt?: string;
 }
@@ -10,10 +10,10 @@ interface PostImageProps {
  * `figure` because MDX nests images within paragraphs, where block elements
  * are invalid HTML.
  */
-const PostImage = ({
+const NoteImage = ({
   src,
   alt = '',
-}: PostImageProps): React.ReactElement | null => {
+}: NoteImageProps): React.ReactElement | null => {
   if (!src) return null;
 
   return (
@@ -45,4 +45,4 @@ const PostImage = ({
   );
 };
 
-export default PostImage;
+export default NoteImage;

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AUTHOR_NAME } from '@/content/resume';
 import {
   formatNoteDate,
+  noteHref,
   readNoteBySlug,
   readNotes,
   readOwnNotes,
@@ -279,6 +280,13 @@ const INVALID_FRONTMATTER: { case: string; frontmatter: string[]; field: string 
     field: 'url',
   },
   {
+    case: 'Marcelo as the publisher, which his notes leave out',
+    frontmatter: [
+      ...COMPLETE_FRONTMATTER, `publisher: "${AUTHOR_NAME}"`, `url: "${TRAIL_OF_BITS_URL}"`,
+    ],
+    field: 'publisher',
+  },
+  {
     case: 'authors written as a single string',
     frontmatter: [...COMPLETE_FRONTMATTER, `authors: ${AUTHOR_NAME}`],
     field: 'authors',
@@ -316,6 +324,20 @@ describe('readNotes frontmatter checks', () => {
     writeFixtureFile(directory, 'bare.mdx', ['Just prose, no frontmatter.']);
 
     expect(() => readNotes(directory)).toThrow(/bare\.mdx.*'title'/);
+  });
+
+  it('rejects a body on a note from another publisher, naming the file', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'linked.mdx', OTHER_PUBLISHER_FRONTMATTER, 'Stray body text.');
+
+    expect(() => readNotes(directory)).toThrow(/linked\.mdx.*body/);
+  });
+
+  it('accepts a whitespace-only body on a note from another publisher', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'linked.mdx', OTHER_PUBLISHER_FRONTMATTER, '  \n\t\n');
+
+    expect(readNotes(directory)[0]?.kind).toBe('other-publisher');
   });
 
   it('rejects frontmatter that is not valid YAML', () => {
@@ -364,5 +386,21 @@ describe('formatNoteDate', () => {
 
   it('formats in UTC so late-evening timestamps keep their day', () => {
     expect(formatNoteDate('2026-01-15T23:59:00.000Z')).toBe('Jan 15, 2026');
+  });
+});
+
+describe('noteHref', () => {
+  it("gives Marcelo's note its page on this site", () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'mine.mdx', COMPLETE_FRONTMATTER);
+
+    expect(readNotes(directory).map(noteHref)).toEqual(['/notes/mine/']);
+  });
+
+  it('gives a note from another publisher its url', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'linked.mdx', OTHER_PUBLISHER_FRONTMATTER);
+
+    expect(readNotes(directory).map(noteHref)).toEqual([TRAIL_OF_BITS_URL]);
   });
 });
