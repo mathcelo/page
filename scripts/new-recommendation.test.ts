@@ -55,7 +55,7 @@ describe('createRecommendation', () => {
       link: 'https://example.com/ambitious',
     });
     expect(loaded).not.toHaveProperty('noteSlug');
-    expect([before, after]).toContain(loaded?.added.slice(0, 10));
+    expect([before, after]).toContain(loaded?.added);
     expect(loaded?.takeaway).toMatch(/^TODO: /);
   });
 

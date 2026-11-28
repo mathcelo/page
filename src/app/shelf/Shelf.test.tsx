@@ -32,7 +32,7 @@ const TALK: Recommendation = {
   authors: ['Rich Hickey'],
   format: 'talk',
   link: 'https://www.infoq.com/presentations/Simple-Made-Easy/',
-  added: '2026-09-30T23:30:00.000Z',
+  added: '2026-09-30',
   takeaway: 'Simple is not the same as easy.',
 };
 

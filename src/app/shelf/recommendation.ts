@@ -10,7 +10,7 @@ export interface Recommendation {
   format: Format;
   /** Where to read or watch it. */
   link: string;
-  /** ISO 8601 date it went on the Shelf; orders the Shelf newest first. */
+  /** The `YYYY-MM-DD` day it went on the Shelf, in UTC; orders the Shelf newest first. */
   added: string;
   /** A few sentences in Marcelo's own words on why it is worth someone's time. */
   takeaway: string;
@@ -32,7 +32,7 @@ const TAKING_IN: Record<Format, string> = { book: 'read', article: 'read', talk:
  * output does not depend on the build machine's timezone.
  *
  * Args:
- *   recommendation: Its Format and the ISO 8601 date it was added to the Shelf.
+ *   recommendation: Its Format and the `YYYY-MM-DD` day it was added to the Shelf.
  *
  * Returns:
  *   "I read it in Nov 2026" for books and articles, "I watched it in Nov 2026" for talks.
@@ -41,7 +41,7 @@ export const formatDateLine = ({
   format,
   added,
 }: Pick<Recommendation, 'format' | 'added'>): string => {
-  const month = new Date(added).toLocaleDateString('en-US', {
+  const month = new Date(`${added}T00:00:00Z`).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
     timeZone: 'UTC',

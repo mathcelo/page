@@ -48,18 +48,35 @@ const readFormat = (frontmatter: Frontmatter, filename: string): Format => {
   return value;
 };
 
+const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Whether `text` is a `YYYY-MM-DD` day that exists in the UTC calendar, so not 2026-02-30. */
+const isCalendarDay = (text: string): boolean => {
+  const match = DAY_PATTERN.exec(text);
+  if (match === null) return false;
+  const [year, month, day] = match.slice(1).map(Number);
+  if (year === undefined || month === undefined || day === undefined) return false;
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.toISOString().slice(0, 10) === text;
+};
+
+/** The `added` value as written, without any trailing YAML comment. */
+const ADDED_LINE = /^added:[ \t]*(.*?)[ \t]*(?:[ \t]#.*)?$/m;
+
 /**
- * gray-matter yields a Date for unquoted YAML dates and a string when quoted. Numbers are
- * rejected: a bare `added: 2026` is YAML integer 2026, which Date reads as milliseconds.
+ * Reads `added` as the `YYYY-MM-DD` day it went on the Shelf.
+ *
+ * gray-matter yields a string for a quoted date and a Date for an unquoted one. The Date has
+ * already rolled an impossible day such as 2026-02-30 over into March, so for an unquoted date
+ * the text as written in the frontmatter is checked instead.
  */
-const readAdded = (frontmatter: Frontmatter, filename: string): string => {
+const readAdded = (frontmatter: Frontmatter, rawFrontmatter: string, filename: string): string => {
   const value = frontmatter.added;
-  const parsed =
-    value instanceof Date || typeof value === 'string' ? new Date(value) : new Date(Number.NaN);
-  if (Number.isNaN(parsed.getTime())) {
+  const written = value instanceof Date ? ADDED_LINE.exec(rawFrontmatter)?.[1] : value;
+  if (typeof written !== 'string' || !isCalendarDay(written)) {
     throw invalidField(filename, 'added', 'a date such as "2026-11-20"');
   }
-  return parsed.toISOString();
+  return written;
 };
 
 const readTakeaway = (content: string, filename: string): string => {
@@ -96,14 +113,16 @@ const readRecommendation = (
   directory: string,
   ownNoteSlugs: ReadonlySet<string>
 ): Recommendation => {
-  const { content, data } = matter(fs.readFileSync(path.join(directory, filename), 'utf8'));
+  const text = fs.readFileSync(path.join(directory, filename), 'utf8');
+  // Any options object, even an empty one, skips gray-matter's cache, whose hits drop `matter`.
+  const { content, data, matter: rawFrontmatter } = matter(text, {});
   return {
     slug: filename.slice(0, -RECOMMENDATION_EXTENSION.length),
     title: readRequiredText(data, 'title', filename),
     authors: readAuthors(data, filename),
     format: readFormat(data, filename),
     link: readLink(data, filename),
-    added: readAdded(data, filename),
+    added: readAdded(data, rawFrontmatter, filename),
     takeaway: readTakeaway(content, filename),
     ...readNoteSlug(data, filename, ownNoteSlugs),
   };

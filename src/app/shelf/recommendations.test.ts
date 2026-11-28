@@ -82,7 +82,7 @@ describe('readRecommendations', () => {
         authors: ['Felix Rieseberg', 'Ada Lovelace'],
         format: 'talk',
         link: 'https://example.com/ambitious',
-        added: '2026-11-20T00:00:00.000Z',
+        added: '2026-11-20',
         takeaway: 'First sentence.\nSecond sentence.',
       },
     ]);
@@ -144,7 +144,20 @@ describe('readRecommendations validation', () => {
     expect(readRecommendations(directory)[0]?.format).toBe(format);
   });
 
-  it.each(['"yesterday"', '"2026-13-01"', '2026', 'true'])("throws when added is %s", (added) => {
+  it.each([
+    '"yesterday"',
+    '"2026-13-01"',
+    '2026',
+    'true',
+    '2026-02-30',
+    '"2026-02-30"',
+    '2025-02-29',
+    '"2026-1-5"',
+    '"2026-11-20T10:00:00Z"',
+    '2026-11-20T10:00:00Z',
+    '2026-11-20T00:00:00Z',
+    '"Nov 20 2026"',
+  ])("throws when added is %s", (added) => {
     const directory = makeFixtureDirectory();
     writeRecommendation(directory, 'undated.md', completeFrontmatter({ added }));
 
@@ -153,11 +166,17 @@ describe('readRecommendations validation', () => {
     );
   });
 
-  it('accepts a quoted date', () => {
+  it.each([
+    ['a quoted date', '"2026-11-20"', '2026-11-20'],
+    ['an unquoted date', '2026-11-20', '2026-11-20'],
+    ['an unquoted date with a comment', '2026-11-20  # the day it went up', '2026-11-20'],
+    ['a leap day', '2028-02-29', '2028-02-29'],
+    ['a quoted leap day', "'2028-02-29'", '2028-02-29'],
+  ])('accepts %s as the day it was added', (_, added, day) => {
     const directory = makeFixtureDirectory();
-    writeRecommendation(directory, 'quoted.md', completeFrontmatter({ added: '"2026-11-20"' }));
+    writeRecommendation(directory, 'dated.md', completeFrontmatter({ added }));
 
-    expect(readRecommendations(directory)[0]?.added).toBe('2026-11-20T00:00:00.000Z');
+    expect(readRecommendations(directory)[0]?.added).toBe(day);
   });
 
   it.each([['empty', ''], ['blank', '  \n\t\n']])('throws when the Takeaway is %s', (_, body) => {
