@@ -50,6 +50,9 @@ const spineLayout = (format: Format, heightLines: number): SpineLayout => {
 };
 
 const LINE_PX = 12;
+
+/** Height of one shelf in the bookcase: room for the tallest spine plus its tilt. */
+export const SHELF_ROW_HEIGHT_PX = 22 * LINE_PX;
 const HEIGHT_LINES = 16;
 
 interface SpineProps {

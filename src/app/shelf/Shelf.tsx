@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 
 import type { Format, Recommendation } from '@/app/shelf/recommendations';
 import FormatFilter from '@/app/shelf/FormatFilter';
-import Spine from '@/app/shelf/Spine';
+import OpenedRecommendation from '@/app/shelf/OpenedRecommendation';
+import Spine, { SHELF_ROW_HEIGHT_PX } from '@/app/shelf/Spine';
 import ShellPrompt from '@/app/components/ShellPrompt';
 
 interface ShelfProps {
@@ -43,15 +44,25 @@ const Shelf = ({
         onPick={setPickedFormat}
       />
       <div>
-        {recommendations.map((recommendation) => (
-          <Spine
-            key={recommendation.slug}
-            recommendation={recommendation}
-            open={recommendation.slug === openSlug}
-            dimmed={pickedFormat !== undefined && recommendation.format !== pickedFormat}
-            onToggle={() => toggle(recommendation.slug)}
-          />
-        ))}
+        {recommendations.map((recommendation) => {
+          const open = recommendation.slug === openSlug;
+          return (
+            <React.Fragment key={recommendation.slug}>
+              <Spine
+                recommendation={recommendation}
+                open={open}
+                dimmed={pickedFormat !== undefined && recommendation.format !== pickedFormat}
+                onToggle={() => toggle(recommendation.slug)}
+              />
+              {open && (
+                <OpenedRecommendation
+                  recommendation={recommendation}
+                  heightPx={SHELF_ROW_HEIGHT_PX}
+                />
+              )}
+            </React.Fragment>
+          );
+        })}
       </div>
     </>
   );

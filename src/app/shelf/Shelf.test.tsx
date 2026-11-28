@@ -175,4 +175,53 @@ describe('Shelf', () => {
     expect(html.indexOf('ls -t shelf/')).toBeLessThan(html.indexOf('<h1>Shelf</h1>'));
     expect(html.indexOf('<h1>Shelf</h1>')).toBeLessThan(html.indexOf('all 3'));
   });
+
+  it('shows no opened book until one is picked', () => {
+    expect(renderShelf()).not.toContain('cat shelf/');
+  });
+
+  it('opens the picked book beside its spine, as cat output', () => {
+    const html = renderShelf({ initialOpenSlug: ARTICLE.slug });
+    const panelAt = html.indexOf('cat shelf/how-to-be-more-ambitious.md');
+
+    expect(panelAt).toBeGreaterThan(html.indexOf(`>${ARTICLE.title}<`));
+    expect(panelAt).toBeLessThan(html.indexOf(`>${TALK.title}<`));
+    expect(html.match(/cat shelf\//g)).toHaveLength(1);
+  });
+
+  it("shows the opened book's title, authors, Format and Takeaway", () => {
+    const html = renderShelf({ initialOpenSlug: BOOK.slug });
+
+    expect(html).toContain(`>${BOOK.title}</h2>`);
+    expect(html).toContain('David Thomas, Andrew Hunt · book');
+    expect(html).toContain('Care about your craft.');
+  });
+
+  it('says when Marcelo read a book or article', () => {
+    expect(renderShelf({ initialOpenSlug: BOOK.slug })).toContain('I read it in Nov 2026');
+    expect(renderShelf({ initialOpenSlug: ARTICLE.slug })).toContain('I read it in Oct 2026');
+  });
+
+  it('says when Marcelo watched a talk, by the UTC month', () => {
+    expect(renderShelf({ initialOpenSlug: TALK.slug })).toContain('I watched it in Sep 2026');
+  });
+
+  it('links out to the piece itself', () => {
+    const html = renderShelf({ initialOpenSlug: TALK.slug });
+
+    const link = /<a [^>]*>open ↗<\/a>/.exec(html)?.[0] ?? '';
+
+    expect(link).toContain(`href="${TALK.link}"`);
+    expect(link).toContain('target="_blank"');
+  });
+
+  it("links to Marcelo's Note only when there is one", () => {
+    const withNote = renderShelf({ initialOpenSlug: ARTICLE.slug });
+
+    const noteLink = /<a [^>]*>my note →<\/a>/.exec(withNote)?.[0] ?? '';
+
+    // next/link adds or drops the trailing slash from the build's trailingSlash setting.
+    expect(noteLink).toMatch(/href="\/notes\/ambition\/?"/);
+    expect(renderShelf({ initialOpenSlug: TALK.slug })).not.toContain('my note');
+  });
 });

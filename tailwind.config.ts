@@ -13,9 +13,20 @@ const config: Config = {
         blink: {
           '50%': { opacity: '0' },
         },
+        'split-open': {
+          from: { clipPath: 'inset(0 100% 0 0)' },
+          to: { clipPath: 'inset(0 0 0 0)' },
+        },
+        'page-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
       },
       animation: {
         blink: 'blink 1.1s steps(1, end) infinite',
+        // The Shelf opening beside a book, with a slight spring.
+        'split-open': 'split-open 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both',
+        'page-in': 'page-in 240ms 200ms ease-out both',
       },
       boxShadow: {
         window: '8px 8px 0 #D8E2E4',
