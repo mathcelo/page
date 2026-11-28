@@ -6,7 +6,7 @@ export const BLOG_CONTENT_DIRECTORY = path.join(
   process.cwd(),
   'src',
   'content',
-  'blog'
+  'notes'
 );
 
 export interface Post {

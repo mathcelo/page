@@ -36,7 +36,7 @@
 
 This repository contains the source for mathcelo: a portfolio for security work, projects, publications, and occasional notes. It is a statically exported Next.js site, with a content-first layout built in Tailwind CSS.
 
-Résumé content lives in [`src/content/resume.ts`](src/content/resume.ts), while each internal blog post is an MDX file in [`src/content/blog/`](src/content/blog/).
+Résumé content lives in [`src/content/resume.ts`](src/content/resume.ts), while each of Marcelo's notes is an MDX file in [`src/content/notes/`](src/content/notes/).
 
 ### Built with
 
@@ -89,13 +89,13 @@ pnpm exec tsc --noEmit
 pnpm test
 ```
 
-Create a new MDX blog post with:
+Create a new note with:
 
 ```bash
-pnpm new-post "My New Blog Post"
+pnpm new-post "My New Note"
 ```
 
-The command creates a dated draft under `src/content/blog/`. Add an excerpt, tags, and the post body before publishing it.
+The command creates a dated draft under `src/content/notes/`. Add an excerpt, tags, and the note body before publishing it; the build fails while the title, date or excerpt is missing.
 
 To produce the static deployment output locally:
 

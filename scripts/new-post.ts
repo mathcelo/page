@@ -2,7 +2,7 @@ import { writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const CONTENT_DIR = "src/content/blog";
+const CONTENT_DIR = "src/content/notes";
 
 interface PostFrontmatter {
   title: string;
@@ -63,7 +63,7 @@ function runCli(): void {
 
   if (!title) {
     console.error("Usage: pnpm new-post <title>");
-    console.error('Example: pnpm new-post "My New Blog Post"');
+    console.error('Example: pnpm new-post "My New Note"');
     process.exit(1);
   }
 
