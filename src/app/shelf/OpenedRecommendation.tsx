@@ -11,7 +11,7 @@ const PARAGRAPH_BREAK = /\n[ \t]*\n\s*/;
 
 interface OpenedRecommendationProps {
   recommendation: Recommendation;
-  /** Matches the bookcase row, so the panel sits on the shelf beside the tilted spine. */
+  /** Matches the bookcase row, so the panel sits on the row beside the tilted spine. */
   heightPx: number;
   ref: React.Ref<HTMLDivElement>;
 }

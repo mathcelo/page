@@ -4,7 +4,7 @@ import type { Format, Recommendation } from '@/app/shelf/recommendation';
 import {
   INNER_WIDTH,
   LINE_PX,
-  SHELF_ROW_HEIGHT_PX,
+  ROW_HEIGHT_PX,
   spineLayout,
   spineLooks,
   type SpineLayout,
@@ -115,7 +115,7 @@ const Spine = ({
     <div
       data-glide={slug}
       className='flex items-end'
-      style={{ height: SHELF_ROW_HEIGHT_PX, ...leanRoom(heightLines, leanDegrees) }}
+      style={{ height: ROW_HEIGHT_PX, ...leanRoom(heightLines, leanDegrees) }}
     >
       <button
         type='button'

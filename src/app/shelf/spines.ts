@@ -3,8 +3,8 @@ import type { Format } from '@/app/shelf/recommendation';
 /** Spines are drawn in the mono face on a 12px line. */
 export const LINE_PX = 12;
 
-/** Height of one shelf in the bookcase: room for the tallest spine plus its tilt. */
-export const SHELF_ROW_HEIGHT_PX = 22 * LINE_PX;
+/** Height of one bookcase row: room for the tallest spine plus its tilt. */
+export const ROW_HEIGHT_PX = 22 * LINE_PX;
 
 /** Characters between a spine's `|` sides. */
 export const INNER_WIDTH: Record<Format, number> = { book: 3, article: 2, talk: 3 };

@@ -9,7 +9,7 @@ import { useSpineGlide } from '@/app/shelf/glide';
 import OpenedRecommendation from '@/app/shelf/OpenedRecommendation';
 import type { Format, Recommendation } from '@/app/shelf/recommendation';
 import Spine from '@/app/shelf/Spine';
-import { leanDegreesFor, SHELF_ROW_HEIGHT_PX } from '@/app/shelf/spines';
+import { leanDegreesFor, ROW_HEIGHT_PX } from '@/app/shelf/spines';
 
 interface ShelfProps {
   recommendations: Recommendation[];
@@ -41,7 +41,7 @@ const Shelf = ({
 }: ShelfProps): React.ReactElement => {
   const [pickedFormat, setPickedFormat] = useState(initialFormat);
   const [openSlug, setOpenSlug] = useState(initialOpenSlug);
-  const { shelfRef, recordPositions } = useSpineGlide(openSlug, pickedFormat);
+  const { bookcaseRef, recordPositions } = useSpineGlide(openSlug, pickedFormat);
   const openedRef = useRef<HTMLDivElement>(null);
   const leans = leanDegreesFor(recommendations.map((recommendation) => recommendation.title));
 
@@ -63,7 +63,7 @@ const Shelf = ({
       <div className='mt-6'>
         <FormatFilter recommendations={recommendations} picked={pickedFormat} onPick={pickFormat} />
       </div>
-      <Bookcase ref={shelfRef}>
+      <Bookcase ref={bookcaseRef}>
         {recommendations.map((recommendation, index) => (
           <React.Fragment key={recommendation.slug}>
             <Spine
@@ -77,7 +77,7 @@ const Shelf = ({
               <OpenedRecommendation
                 ref={openedRef}
                 recommendation={recommendation}
-                heightPx={SHELF_ROW_HEIGHT_PX}
+                heightPx={ROW_HEIGHT_PX}
               />
             )}
           </React.Fragment>

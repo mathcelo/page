@@ -7,12 +7,12 @@ const GLIDE_TRANSITION = 'transform 480ms cubic-bezier(0.2, 0.8, 0.2, 1)';
 /** Where each spine sits on screen, keyed by Recommendation slug. */
 type SpinePositions = Map<string, DOMRect>;
 
-const glidingSpines = (shelf: HTMLElement | null): HTMLElement[] =>
-  shelf === null ? [] : Array.from(shelf.querySelectorAll<HTMLElement>('[data-glide]'));
+const glidingSpines = (bookcase: HTMLElement | null): HTMLElement[] =>
+  bookcase === null ? [] : Array.from(bookcase.querySelectorAll<HTMLElement>('[data-glide]'));
 
-const recordSpinePositions = (shelf: HTMLElement | null): SpinePositions => {
+const recordSpinePositions = (bookcase: HTMLElement | null): SpinePositions => {
   const positions: SpinePositions = new Map();
-  for (const spine of glidingSpines(shelf)) {
+  for (const spine of glidingSpines(bookcase)) {
     positions.set(spine.dataset.glide ?? '', spine.getBoundingClientRect());
   }
   return positions;
@@ -33,8 +33,8 @@ const glideFrom = (spine: HTMLElement, before: DOMRect): void => {
   });
 };
 
-const glideSpines = (shelf: HTMLElement | null, before: SpinePositions): void => {
-  for (const spine of glidingSpines(shelf)) {
+const glideSpines = (bookcase: HTMLElement | null, before: SpinePositions): void => {
+  for (const spine of glidingSpines(bookcase)) {
     const position = before.get(spine.dataset.glide ?? '');
     if (position !== undefined) glideFrom(spine, position);
   }
@@ -42,14 +42,14 @@ const glideSpines = (shelf: HTMLElement | null, before: SpinePositions): void =>
 
 interface SpineGlide {
   /** Attach to the element holding the spines. */
-  shelfRef: RefObject<HTMLDivElement | null>;
+  bookcaseRef: RefObject<HTMLDivElement | null>;
   /** Call just before a change that moves spines: opening, closing or filtering. */
   recordPositions: () => void;
 }
 
 /**
  * Glides every spine from where it was to where it sits after the open book or the filter
- * changes, across shelves too.
+ * changes, across rows too.
  *
  * The global reduced-motion rule turns the transition off, so spines jump straight to their new
  * place.
@@ -58,16 +58,16 @@ export const useSpineGlide = (
   openSlug: string | undefined,
   pickedFormat: Format | undefined
 ): SpineGlide => {
-  const shelfRef = useRef<HTMLDivElement>(null);
+  const bookcaseRef = useRef<HTMLDivElement>(null);
   const positionsBefore = useRef<SpinePositions>(new Map());
 
   useLayoutEffect(() => {
-    glideSpines(shelfRef.current, positionsBefore.current);
+    glideSpines(bookcaseRef.current, positionsBefore.current);
     positionsBefore.current = new Map();
   }, [openSlug, pickedFormat]);
 
   const recordPositions = (): void => {
-    positionsBefore.current = recordSpinePositions(shelfRef.current);
+    positionsBefore.current = recordSpinePositions(bookcaseRef.current);
   };
-  return { shelfRef, recordPositions };
+  return { bookcaseRef, recordPositions };
 };
