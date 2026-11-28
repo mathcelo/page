@@ -9,9 +9,9 @@ import {
   NOTES_CONTENT_DIRECTORY,
   formatNoteDate,
   readNoteBySlug,
-  readNotes,
+  readOwnNotes,
 } from '@/app/notes/notes';
-import type { Note } from '@/app/notes/notes';
+import type { OwnNote } from '@/app/notes/notes';
 import ShellPrompt from '@/app/components/ShellPrompt';
 import { mdxComponents } from '@/app/mdx-components';
 
@@ -30,7 +30,7 @@ const ARTICLE_STYLE = [
 ].join(' ');
 
 export function generateStaticParams(): { slug: string }[] {
-  const notes = readNotes();
+  const notes = readOwnNotes();
   if (notes.length === 0) {
     // output: 'export' rejects a route whose generateStaticParams is empty,
     // with an error that names neither this route nor the cause.
@@ -53,7 +53,7 @@ export async function generateMetadata({
   return { title: note.title, description: note.excerpt };
 }
 
-const NoteHeader = ({ note }: { note: Note }): React.ReactElement => (
+const NoteHeader = ({ note }: { note: OwnNote }): React.ReactElement => (
   <header className='border-b border-rule pb-10'>
     <Link href='/notes' className={BACK_LINK}>&larr; all notes</Link>
     <p className='mt-8 text-[0.9375rem]'>

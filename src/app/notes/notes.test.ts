@@ -4,7 +4,13 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { AUTHOR_NAME } from '@/content/resume';
-import { formatNoteDate, readNoteBySlug, readNotes } from './notes';
+import {
+  formatNoteDate,
+  readNoteBySlug,
+  readNotes,
+  readOwnNotes,
+  readSelectedNotes,
+} from './notes';
 
 const fixtureDirectories: string[] = [];
 
@@ -86,8 +92,9 @@ describe('readNotes', () => {
       date: '2026-01-15T00:00:00.000Z',
       excerpt: 'Short excerpt.',
       tags: ['security', 'rust'],
+      kind: 'own',
     });
-    expect(note?.content.trim()).toBe('Body text.');
+    expect(note?.kind === 'own' && note.content.trim()).toBe('Body text.');
   });
 
   it('normalises an unquoted YAML date to ISO 8601', () => {
@@ -120,6 +127,83 @@ describe('readNotes', () => {
     ]);
 
     expect(readNotes(directory)[0]?.authors).toEqual(['Anish Naik', AUTHOR_NAME]);
+  });
+});
+
+const TRAIL_OF_BITS_URL = 'https://blog.trailofbits.com/2026/01/10/a-linked-note/';
+
+const OTHER_PUBLISHER_FRONTMATTER = [
+  'title: "A Linked Note"',
+  'date: "2026-01-10"',
+  'excerpt: "Published elsewhere."',
+  'publisher: "Trail of Bits"',
+  `url: "${TRAIL_OF_BITS_URL}"`,
+];
+
+describe('readNotes with notes from several publishers', () => {
+  it('returns notes from every publisher in one date-ordered list', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'mine.mdx', COMPLETE_FRONTMATTER);
+    writeFixtureNote(directory, 'linked.mdx', OTHER_PUBLISHER_FRONTMATTER);
+    writeFixtureNote(directory, 'newest-linked.mdx', [
+      'title: "Newest"', 'date: "2026-02-01"', 'excerpt: "N."',
+      'publisher: "Trail of Bits"', `url: "${TRAIL_OF_BITS_URL}"`,
+    ]);
+
+    expect(readNotes(directory).map((note) => note.slug)).toEqual([
+      'newest-linked', 'mine', 'linked',
+    ]);
+  });
+
+  it('gives Marcelo as the publisher of a note without one', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'mine.mdx', COMPLETE_FRONTMATTER);
+
+    expect(readNotes(directory)[0]?.publisher).toBe(AUTHOR_NAME);
+  });
+
+  it('keeps the publisher and link out of a note from another publisher', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'linked.mdx', OTHER_PUBLISHER_FRONTMATTER);
+
+    expect(readNotes(directory)[0]).toMatchObject({
+      publisher: 'Trail of Bits',
+      url: TRAIL_OF_BITS_URL,
+    });
+  });
+});
+
+describe('selected notes', () => {
+  it('defaults the selected flag to false', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'plain.mdx', COMPLETE_FRONTMATTER);
+
+    expect(readNotes(directory)[0]?.selected).toBe(false);
+  });
+
+  it('returns only selected notes, from any publisher, newest first', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'unselected.mdx', COMPLETE_FRONTMATTER);
+    writeFixtureNote(directory, 'older-linked.mdx', [
+      ...OTHER_PUBLISHER_FRONTMATTER, 'selected: true',
+    ]);
+    writeFixtureNote(directory, 'newer-mine.mdx', [
+      'title: "Mine"', 'date: "2026-03-01"', 'excerpt: "M."', 'selected: true',
+    ]);
+
+    expect(readSelectedNotes(directory).map((note) => note.slug)).toEqual([
+      'newer-mine', 'older-linked',
+    ]);
+  });
+});
+
+describe('readOwnNotes', () => {
+  it("returns only Marcelo's notes", () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'mine.mdx', COMPLETE_FRONTMATTER);
+    writeFixtureNote(directory, 'linked.mdx', OTHER_PUBLISHER_FRONTMATTER);
+
+    expect(readOwnNotes(directory).map((note) => note.slug)).toEqual(['mine']);
   });
 });
 
@@ -175,6 +259,26 @@ const INVALID_FRONTMATTER: { case: string; frontmatter: string[]; field: string 
     field: 'tags',
   },
   {
+    case: 'a publisher without a url',
+    frontmatter: [...COMPLETE_FRONTMATTER, 'publisher: "Trail of Bits"'],
+    field: 'url',
+  },
+  {
+    case: 'a url without a publisher',
+    frontmatter: [...COMPLETE_FRONTMATTER, `url: "${TRAIL_OF_BITS_URL}"`],
+    field: 'publisher',
+  },
+  {
+    case: 'a blank publisher',
+    frontmatter: [...COMPLETE_FRONTMATTER, 'publisher: ""', `url: "${TRAIL_OF_BITS_URL}"`],
+    field: 'publisher',
+  },
+  {
+    case: 'a url that is not a web address',
+    frontmatter: [...COMPLETE_FRONTMATTER, 'publisher: "Trail of Bits"', 'url: "blog post"'],
+    field: 'url',
+  },
+  {
     case: 'authors written as a single string',
     frontmatter: [...COMPLETE_FRONTMATTER, `authors: ${AUTHOR_NAME}`],
     field: 'authors',
@@ -183,6 +287,11 @@ const INVALID_FRONTMATTER: { case: string; frontmatter: string[]; field: string 
     case: 'an empty author list',
     frontmatter: [...COMPLETE_FRONTMATTER, 'authors: []'],
     field: 'authors',
+  },
+  {
+    case: 'a selected flag that is not a boolean',
+    frontmatter: [...COMPLETE_FRONTMATTER, 'selected: "yes"'],
+    field: 'selected',
   },
   {
     case: 'an author that is not a string',
@@ -225,6 +334,13 @@ describe('readNoteBySlug', () => {
     const note = readNoteBySlug('findable', directory);
     expect(note?.title).toBe('A Complete Note');
     expect(note?.content.trim()).toBe('Found body.');
+  });
+
+  it('returns null for a note from another publisher, which has no page', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'linked.mdx', OTHER_PUBLISHER_FRONTMATTER);
+
+    expect(readNoteBySlug('linked', directory)).toBeNull();
   });
 
   it('returns null when no note has the slug', () => {

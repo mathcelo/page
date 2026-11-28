@@ -5,8 +5,8 @@ import { AUTHOR_NAME } from '@/content/resume';
 
 export const NOTES_CONTENT_DIRECTORY = path.join(process.cwd(), 'src', 'content', 'notes');
 
-/** One of Marcelo's notes, read from a file in the notes folder. */
-export interface Note {
+/** Fields every note carries, whoever published it. */
+interface NoteFields {
   slug: string;
   title: string;
   /** ISO 8601 timestamp. */
@@ -14,8 +14,24 @@ export interface Note {
   excerpt: string;
   tags: string[];
   authors: string[];
+  selected: boolean;
+}
+
+/** A note Marcelo published on this site; it has its own page. */
+export interface OwnNote extends NoteFields {
+  kind: 'own';
+  publisher: typeof AUTHOR_NAME;
   content: string;
 }
+
+/** A note another publisher put out; it links out and has no page here. */
+export interface OtherPublisherNote extends NoteFields {
+  kind: 'other-publisher';
+  publisher: string;
+  url: string;
+}
+
+export type Note = OwnNote | OtherPublisherNote;
 
 const NOTE_EXTENSION = '.mdx';
 
@@ -63,16 +79,44 @@ const readAuthors = (frontmatter: Frontmatter, filename: string): string[] => {
   return value;
 };
 
+const readSelected = (frontmatter: Frontmatter, filename: string): boolean => {
+  const value = frontmatter.selected ?? false;
+  if (typeof value !== 'boolean') throw invalidField(filename, 'selected', 'true or false');
+  return value;
+};
+
+const readFields = (slug: string, data: Frontmatter, filename: string): NoteFields => ({
+  slug,
+  title: readRequiredText(data, 'title', filename),
+  date: readDate(data, filename),
+  excerpt: readRequiredText(data, 'excerpt', filename),
+  tags: readTags(data, filename),
+  authors: readAuthors(data, filename),
+  selected: readSelected(data, filename),
+});
+
+const WEB_PROTOCOLS = new Set(['http:', 'https:']);
+
+const readUrl = (frontmatter: Frontmatter, filename: string): string => {
+  const value = readRequiredText(frontmatter, 'url', filename);
+  if (!URL.canParse(value) || !WEB_PROTOCOLS.has(new URL(value).protocol)) {
+    throw invalidField(filename, 'url', 'a web address such as "https://example.com/note"');
+  }
+  return value;
+};
+
+/** A note with neither `publisher` nor `url` is Marcelo's; one with both links out. */
 const readNote = (filename: string, directory: string): Note => {
   const { content, data } = matter(fs.readFileSync(path.join(directory, filename), 'utf8'));
+  const fields = readFields(filename.slice(0, -NOTE_EXTENSION.length), data, filename);
+  if (data.publisher === undefined && data.url === undefined) {
+    return { ...fields, kind: 'own', publisher: AUTHOR_NAME, content };
+  }
   return {
-    slug: filename.slice(0, -NOTE_EXTENSION.length),
-    title: readRequiredText(data, 'title', filename),
-    date: readDate(data, filename),
-    excerpt: readRequiredText(data, 'excerpt', filename),
-    tags: readTags(data, filename),
-    authors: readAuthors(data, filename),
-    content,
+    ...fields,
+    kind: 'other-publisher',
+    publisher: readRequiredText(data, 'publisher', filename),
+    url: readUrl(data, filename),
   };
 };
 
@@ -98,10 +142,20 @@ export const readNotes = (directory: string = NOTES_CONTENT_DIRECTORY): Note[] =
     .map((filename) => readNote(filename, directory))
     .sort(newestFirst);
 
+const isOwnNote = (note: Note): note is OwnNote => note.kind === 'own';
+
+/** Marcelo's notes, newest first: the only notes with a page on this site. */
+export const readOwnNotes = (directory: string = NOTES_CONTENT_DIRECTORY): OwnNote[] =>
+  readNotes(directory).filter(isOwnNote);
+
+/** Notes marked `selected: true`, from any publisher, newest first. */
+export const readSelectedNotes = (directory: string = NOTES_CONTENT_DIRECTORY): Note[] =>
+  readNotes(directory).filter((note) => note.selected);
+
 export const readNoteBySlug = (
   slug: string,
   directory: string = NOTES_CONTENT_DIRECTORY
-): Note | null => readNotes(directory).find((note) => note.slug === slug) ?? null;
+): OwnNote | null => readOwnNotes(directory).find((note) => note.slug === slug) ?? null;
 
 /** Formatted in UTC so output does not depend on the build machine's timezone. */
 export const formatNoteDate = (date: string): string =>

@@ -1,14 +1,12 @@
 import Link from 'next/link';
 import React from 'react';
-import { formatNoteDate } from '@/app/notes/notes';
-import AuthorList from '@/app/components/AuthorList';
+import { readSelectedNotes } from '@/app/notes/notes';
 import CommandHeading from '@/app/components/CommandHeading';
 import ContactList from '@/app/components/ContactList';
 import InstitutionName from '@/app/components/InstitutionName';
-import ListingEntry from '@/app/components/ListingEntry';
+import NoteRow from '@/app/components/NoteRow';
 import ProfileFrame from '@/app/components/ProfileFrame';
 import ShellPrompt from '@/app/components/ShellPrompt';
-import { EXTERNAL_WRITING } from '@/content/resume';
 
 const PROSE_LINK = 'whitespace-nowrap text-teal underline underline-offset-4 hover:text-rust';
 
@@ -63,16 +61,8 @@ const SelectedWork = (): React.ReactElement => (
   <section aria-labelledby='selected-work'>
     <CommandHeading id='selected-work' command='ls work/selected/' label='selected work' />
     <ul className='mt-5 border-b border-rule'>
-      {EXTERNAL_WRITING.map((entry) => (
-        <ListingEntry
-          key={entry.url}
-          href={entry.url}
-          title={entry.title}
-          meta={<>{entry.source} blog<br />{formatNoteDate(entry.date)}</>}
-          detail={<AuthorList authors={entry.authors} />}
-          headingLevel='h3'
-          external
-        />
+      {readSelectedNotes().map((note) => (
+        <NoteRow key={note.slug} note={note} headingLevel='h3' />
       ))}
     </ul>
     <p className='mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm'>
