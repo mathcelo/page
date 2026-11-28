@@ -28,3 +28,24 @@ _Avoid_: Featured, highlighted, pinned
 The person or organisation that puts a **Note** out: Marcelo on this site, or another one such as
 Trail of Bits. Only notes Marcelo publishes have their own page on this site.
 _Avoid_: Source, venue, blog
+
+**Recommendation**:
+A book, article or talk by someone else that Marcelo has finished and judged worth reading or
+watching, shown on this site. Not everything Marcelo reads or watches becomes one. It may point to
+one **Note** that discusses it at length. Every Recommendation has a title, a link, its authors, a
+**Format** and a **Takeaway**. It has no page of its own; it lives only on the **Shelf**.
+_Avoid_: Reading, find, influence, source, post
+
+**Takeaway**:
+A few sentences in Marcelo's own words on why a **Recommendation** is worth someone's time. Every
+Recommendation has exactly one. Anything longer belongs in a **Note**.
+_Avoid_: Summary, lesson, review, excerpt
+
+**Shelf**:
+All of Marcelo's **Recommendations**, newest first by the date each was added to it.
+_Avoid_: Bookshelf, library, readings
+
+**Format**:
+What a **Recommendation** is: a book, an article or a talk. Every Recommendation has exactly one.
+An academic paper counts as an article.
+_Avoid_: Kind, type, medium
