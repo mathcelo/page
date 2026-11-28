@@ -1,12 +1,12 @@
 import React from 'react';
 
-import type { Format, Recommendation } from '@/app/shelf/recommendation';
-
-const FORMAT_LEGEND: { format: Format; mark: string; plural: string }[] = [
-  { format: 'book', mark: '|===|', plural: 'books' },
-  { format: 'article', mark: '|~~|', plural: 'articles' },
-  { format: 'talk', mark: '|[ ]|', plural: 'talks' },
-];
+import {
+  FORMAT_FACTS,
+  FORMATS,
+  type Format,
+  type Recommendation,
+} from '@/app/shelf/recommendation';
+import { legendMark } from '@/app/shelf/spines';
 
 const buttonClass = (pressed: boolean): string =>
   [
@@ -39,7 +39,7 @@ const FormatFilter = ({
     >
       all {recommendations.length}
     </button>
-    {FORMAT_LEGEND.map(({ format, mark, plural }) => {
+    {FORMATS.map((format) => {
       const pressed = picked === format;
       const matching = recommendations.filter((recommendation) => recommendation.format === format);
       return (
@@ -51,9 +51,9 @@ const FormatFilter = ({
           className={buttonClass(pressed)}
         >
           <span aria-hidden='true' className={pressed ? 'text-accent-wash' : 'text-teal'}>
-            {mark}
+            {legendMark(format)}
           </span>
-          {plural} {matching.length}
+          {FORMAT_FACTS[format].plural} {matching.length}
         </button>
       );
     })}

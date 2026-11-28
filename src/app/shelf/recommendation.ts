@@ -25,7 +25,44 @@ export const FORMATS: readonly Format[] = ['book', 'article', 'talk'];
 export const isFormat = (value: unknown): value is Format =>
   FORMATS.some((format) => format === value);
 
-const TAKING_IN: Record<Format, string> = { book: 'read', article: 'read', talk: 'watched' };
+/** What sets one Format apart on the Shelf. */
+export interface FormatFacts {
+  /** Characters between a spine's `|` sides. */
+  innerWidth: number;
+  /** Marks under a spine's top edge, one string per line, each `innerWidth` characters wide. */
+  headerMarks: readonly string[];
+  /** Marks above a spine's bottom edge, one string per line, each `innerWidth` characters wide. */
+  footerMarks: readonly string[];
+  /** The Format's name for several of them, as the legend shows it. */
+  plural: string;
+  /** How Marcelo took it in, as in "I read it in Nov 2026". */
+  finishedVerb: string;
+}
+
+/** Every per-Format fact, so a new Format is one entry here. */
+export const FORMAT_FACTS: Record<Format, FormatFacts> = {
+  book: {
+    innerWidth: 3,
+    headerMarks: ['==='],
+    footerMarks: ['==='],
+    plural: 'books',
+    finishedVerb: 'read',
+  },
+  article: {
+    innerWidth: 2,
+    headerMarks: ['~~'],
+    footerMarks: [],
+    plural: 'articles',
+    finishedVerb: 'read',
+  },
+  talk: {
+    innerWidth: 3,
+    headerMarks: ['[ ]', '---'],
+    footerMarks: [],
+    plural: 'talks',
+    finishedVerb: 'watched',
+  },
+};
 
 /**
  * Builds the line in an opened Recommendation that says when Marcelo finished it, in UTC so
@@ -46,5 +83,5 @@ export const formatDateLine = ({
     month: 'short',
     timeZone: 'UTC',
   });
-  return `I ${TAKING_IN[format]} it in ${month}`;
+  return `I ${FORMAT_FACTS[format].finishedVerb} it in ${month}`;
 };

@@ -1,8 +1,7 @@
 import React from 'react';
 
-import type { Format, Recommendation } from '@/app/shelf/recommendation';
+import { FORMAT_FACTS, type Format, type Recommendation } from '@/app/shelf/recommendation';
 import {
-  INNER_WIDTH,
   LINE_PX,
   ROW_HEIGHT_PX,
   spineLayout,
@@ -61,7 +60,7 @@ const SidewaysTitle = ({ title, format, layout }: {
       top: layout.titleTopLine * LINE_PX,
       height: layout.titleLines * LINE_PX,
       left: '1ch',
-      width: `${INNER_WIDTH[format]}ch`,
+      width: `${FORMAT_FACTS[format].innerWidth}ch`,
     }}
   >
     <span

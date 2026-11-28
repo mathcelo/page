@@ -1,4 +1,4 @@
-import type { Format } from '@/app/shelf/recommendation';
+import { FORMAT_FACTS, type Format } from '@/app/shelf/recommendation';
 
 /** Spines are drawn in the mono face on a 12px line. */
 export const LINE_PX = 12;
@@ -6,8 +6,7 @@ export const LINE_PX = 12;
 /** Height of one bookcase row: room for the tallest spine plus its tilt. */
 export const ROW_HEIGHT_PX = 22 * LINE_PX;
 
-/** Characters between a spine's `|` sides. */
-export const INNER_WIDTH: Record<Format, number> = { book: 3, article: 2, talk: 3 };
+const SHORTEST_SPINE_LINES = 14;
 
 /** Teal, rust, cyan and charcoal from the site palette. */
 const FRAME_COLOURS = ['#056676', '#A94E2E', '#00879A', '#2C3B3E'];
@@ -48,20 +47,11 @@ const edge = (corner: string, width: number): SpineLine => ({
   innerIsFrame: true,
 });
 
-const headerMarks = (format: Format, width: number): SpineLine[] => {
-  if (format === 'talk') return [framed(`[${' '.repeat(width - 2)}]`), framed('-'.repeat(width))];
-  if (format === 'article') return [framed('~'.repeat(width))];
-  return [framed('='.repeat(width))];
-};
-
-const footerMarks = (format: Format, width: number): SpineLine[] =>
-  format === 'book' ? [framed('='.repeat(width))] : [];
-
 /** Lays out a spine of `heightLines`; one blank line separates the title from the marks. */
 export const spineLayout = (format: Format, heightLines: number): SpineLayout => {
-  const width = INNER_WIDTH[format];
-  const header = headerMarks(format, width);
-  const footer = footerMarks(format, width);
+  const { innerWidth: width, headerMarks, footerMarks } = FORMAT_FACTS[format];
+  const header = headerMarks.map(framed);
+  const footer = footerMarks.map(framed);
   const blankCount = heightLines - 2 - header.length - footer.length;
   const blank = Array.from({ length: blankCount }, () => framed(' '.repeat(width)));
   return {
@@ -69,6 +59,20 @@ export const spineLayout = (format: Format, heightLines: number): SpineLayout =>
     titleTopLine: 1 + header.length + 1,
     titleLines: blankCount - 2,
   };
+};
+
+/**
+ * The mark that tells a Format's spines apart, as the legend shows it.
+ *
+ * Args:
+ *   format: The Format to show.
+ *
+ * Returns:
+ *   The first line under the spine's top edge, sides included, such as `|===|` for a book.
+ */
+export const legendMark = (format: Format): string => {
+  const [, firstMark] = spineLayout(format, SHORTEST_SPINE_LINES).lines;
+  return firstMark === undefined ? '' : `${firstMark.left}${firstMark.inner}${firstMark.right}`;
 };
 
 const titleHash = (title: string): number => {
@@ -87,7 +91,7 @@ const dial = (hash: number, slice: number, count: number): number =>
 export const spineLooks = (title: string): SpineLooks => {
   const hash = titleHash(title);
   return {
-    heightLines: 14 + dial(hash, 0, 4) * 2,
+    heightLines: SHORTEST_SPINE_LINES + dial(hash, 0, 4) * 2,
     frameColour: FRAME_COLOURS[dial(hash, 1, FRAME_COLOURS.length)] ?? '#056676',
   };
 };
