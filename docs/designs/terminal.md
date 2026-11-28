@@ -52,7 +52,6 @@ facts first.
   wide screens, then the external Trail of Bits post and the local posts as listing rows.
 - **Post page:** back link, `cat <slug>.mdx` prompt, date and tags, mono title, excerpt, then
   the article in Space Grotesk with mono headings at a 720px measure.
-- **/research/:** `cd research/` prompt, the same "This page moved" copy and meta refresh.
 
 ## Code
 
