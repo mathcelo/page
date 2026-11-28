@@ -22,7 +22,7 @@ export function formatDate(date: Date): string {
 }
 
 /** A JSON string or list of strings is also a valid YAML flow scalar or sequence. */
-const quote = (value: string | string[]): string => JSON.stringify(value);
+export const quote = (value: string | string[]): string => JSON.stringify(value);
 
 /**
  * Builds the frontmatter block that opens a new note file.

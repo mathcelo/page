@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { FORMATS, isFormat, type Recommendation } from "@/app/shelf/recommendation";
 import { SHELF_CONTENT_DIRECTORY } from "@/app/shelf/recommendations";
-import { formatDate, slugify } from "./new-post";
+import { formatDate, quote, slugify } from "./new-post";
 
 /** What Marcelo types when he adds a Recommendation; the rest is filled in for him. */
 export type RecommendationFields = Pick<
@@ -14,9 +14,6 @@ export type RecommendationFields = Pick<
 
 const PLACEHOLDER_TAKEAWAY =
   "TODO: a few sentences on why this is worth someone's time.";
-
-/** A JSON string or list of strings is also a valid YAML flow scalar or sequence. */
-const quote = (value: string | string[]): string => JSON.stringify(value);
 
 const generateFile = (fields: RecommendationFields, added: string): string => {
   const lines = [
