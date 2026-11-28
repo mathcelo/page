@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 
-import type { Format } from '@/app/shelf/recommendations';
+import type { Format } from '@/app/shelf/recommendation';
 
 const GLIDE_TRANSITION = 'transform 480ms cubic-bezier(0.2, 0.8, 0.2, 1)';
 

@@ -7,7 +7,7 @@ import Bookcase from '@/app/shelf/Bookcase';
 import FormatFilter from '@/app/shelf/FormatFilter';
 import { useSpineGlide } from '@/app/shelf/glide';
 import OpenedRecommendation from '@/app/shelf/OpenedRecommendation';
-import type { Format, Recommendation } from '@/app/shelf/recommendations';
+import type { Format, Recommendation } from '@/app/shelf/recommendation';
 import Spine from '@/app/shelf/Spine';
 import { leanDegreesFor, SHELF_ROW_HEIGHT_PX } from '@/app/shelf/spines';
 

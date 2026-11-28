@@ -2,21 +2,7 @@ import Link from 'next/link';
 import React from 'react';
 
 import ShellPrompt from '@/app/components/ShellPrompt';
-import type { Recommendation } from '@/app/shelf/recommendations';
-
-/**
- * Stand-in for the shared date-line formatter from the recommendations module (#28), such as
- * "I read it in Nov 2026". Month and year in UTC.
- */
-const finishedLine = (recommendation: Recommendation): string => {
-  const verb = recommendation.format === 'talk' ? 'I watched it' : 'I read it';
-  const month = new Date(recommendation.added).toLocaleDateString('en-US', {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-  return `${verb} in ${month}`;
-};
+import { formatDateLine, type Recommendation } from '@/app/shelf/recommendation';
 
 const LINK_STYLE = 'text-teal hover:text-rust';
 
@@ -53,7 +39,7 @@ const OpenedRecommendation = ({
       <p className='mt-1 text-meta'>
         {recommendation.authors.join(', ')} · {recommendation.format}
       </p>
-      <p className='mt-0.5 text-meta'>{finishedLine(recommendation)}</p>
+      <p className='mt-0.5 text-meta'>{formatDateLine(recommendation)}</p>
       <p className='mt-2 font-sans text-sm leading-[1.6] text-copy'>{recommendation.takeaway}</p>
       <p className='mt-2 flex flex-wrap gap-x-4'>
         <a

@@ -2,12 +2,8 @@ import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import {
-  FORMATS,
-  isFormat,
-  SHELF_CONTENT_DIRECTORY,
-  type Recommendation,
-} from "@/app/shelf/recommendations";
+import { FORMATS, isFormat, type Recommendation } from "@/app/shelf/recommendation";
+import { SHELF_CONTENT_DIRECTORY } from "@/app/shelf/recommendations";
 import { formatDate, slugify } from "./new-post";
 
 /** What Marcelo types when he adds a Recommendation; the rest is filled in for him. */

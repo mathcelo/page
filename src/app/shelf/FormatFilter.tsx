@@ -1,6 +1,6 @@
 import React from 'react';
 
-import type { Format, Recommendation } from '@/app/shelf/recommendations';
+import type { Format, Recommendation } from '@/app/shelf/recommendation';
 
 const FORMAT_LEGEND: { format: Format; mark: string; plural: string }[] = [
   { format: 'book', mark: '|===|', plural: 'books' },

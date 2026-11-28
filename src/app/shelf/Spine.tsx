@@ -1,6 +1,6 @@
 import React from 'react';
 
-import type { Format, Recommendation } from '@/app/shelf/recommendations';
+import type { Format, Recommendation } from '@/app/shelf/recommendation';
 import {
   INNER_WIDTH,
   LINE_PX,

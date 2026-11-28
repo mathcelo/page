@@ -1,0 +1,50 @@
+/** What a Recommendation is. An academic paper counts as an article. */
+export type Format = 'book' | 'article' | 'talk';
+
+/** A book, article or talk by someone else that Marcelo finished and judged worth it. */
+export interface Recommendation {
+  /** Filename without the `.md` extension. */
+  slug: string;
+  title: string;
+  authors: string[];
+  format: Format;
+  /** Where to read or watch it. */
+  link: string;
+  /** ISO 8601 date it went on the Shelf; orders the Shelf newest first. */
+  added: string;
+  /** A few sentences in Marcelo's own words on why it is worth someone's time. */
+  takeaway: string;
+  /** Slug of a Note that discusses it at length, when there is one. */
+  noteSlug?: string;
+}
+
+/** Every Format, in the order the Shelf lists them. */
+export const FORMATS: readonly Format[] = ['book', 'article', 'talk'];
+
+/** Whether a value read from a file or the command line names a Format. */
+export const isFormat = (value: unknown): value is Format =>
+  FORMATS.some((format) => format === value);
+
+const TAKING_IN: Record<Format, string> = { book: 'read', article: 'read', talk: 'watched' };
+
+/**
+ * Builds the line in an opened Recommendation that says when Marcelo finished it, in UTC so
+ * output does not depend on the build machine's timezone.
+ *
+ * Args:
+ *   recommendation: Its Format and the ISO 8601 date it was added to the Shelf.
+ *
+ * Returns:
+ *   "I read it in Nov 2026" for books and articles, "I watched it in Nov 2026" for talks.
+ */
+export const formatDateLine = ({
+  format,
+  added,
+}: Pick<Recommendation, 'format' | 'added'>): string => {
+  const month = new Date(added).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+  return `I ${TAKING_IN[format]} it in ${month}`;
+};

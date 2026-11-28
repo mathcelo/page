@@ -2,7 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import type { Format, Recommendation } from '@/app/shelf/recommendations';
+import type { Format, Recommendation } from '@/app/shelf/recommendation';
 import Shelf from './Shelf';
 
 const BOOK: Recommendation = {

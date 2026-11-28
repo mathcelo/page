@@ -1,4 +1,4 @@
-import type { Format } from '@/app/shelf/recommendations';
+import type { Format } from '@/app/shelf/recommendation';
 
 /** Spines are drawn in the mono face on a 12px line. */
 export const LINE_PX = 12;
