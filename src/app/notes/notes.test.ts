@@ -279,6 +279,13 @@ const INVALID_FRONTMATTER: { case: string; frontmatter: string[]; field: string 
     field: 'url',
   },
   {
+    case: 'Marcelo as the publisher, which his notes leave out',
+    frontmatter: [
+      ...COMPLETE_FRONTMATTER, `publisher: "${AUTHOR_NAME}"`, `url: "${TRAIL_OF_BITS_URL}"`,
+    ],
+    field: 'publisher',
+  },
+  {
     case: 'authors written as a single string',
     frontmatter: [...COMPLETE_FRONTMATTER, `authors: ${AUTHOR_NAME}`],
     field: 'authors',

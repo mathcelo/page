@@ -105,6 +105,15 @@ const readUrl = (frontmatter: Frontmatter, filename: string): string => {
   return value;
 };
 
+/** Marcelo's own notes leave `publisher` out, so naming him is a mistake in the file. */
+const readOtherPublisher = (frontmatter: Frontmatter, filename: string): string => {
+  const value = readRequiredText(frontmatter, 'publisher', filename);
+  if (value === AUTHOR_NAME) {
+    throw invalidField(filename, 'publisher', `absent on ${AUTHOR_NAME}'s own notes`);
+  }
+  return value;
+};
+
 /** A note with neither `publisher` nor `url` is Marcelo's; one with both links out. */
 const readNote = (filename: string, directory: string): Note => {
   const { content, data } = matter(fs.readFileSync(path.join(directory, filename), 'utf8'));
@@ -115,7 +124,7 @@ const readNote = (filename: string, directory: string): Note => {
   return {
     ...fields,
     kind: 'other-publisher',
-    publisher: readRequiredText(data, 'publisher', filename),
+    publisher: readOtherPublisher(data, filename),
     url: readUrl(data, filename),
   };
 };
