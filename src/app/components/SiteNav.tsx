@@ -7,7 +7,7 @@ import React from 'react';
 const NAV_LINKS = [
   { href: '/', label: 'home' },
   { href: '/about', label: 'about' },
-  { href: '/blog', label: 'blog' },
+  { href: '/notes', label: 'notes' },
 ] as const;
 
 const isActive = (pathname: string, href: string): boolean =>

@@ -1,10 +1,9 @@
 import { writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { NOTES_CONTENT_DIRECTORY } from "@/app/notes/notes";
 
-const CONTENT_DIR = "src/content/blog";
-
-interface PostFrontmatter {
+interface NoteFrontmatter {
   title: string;
   date: string;
   excerpt: string;
@@ -22,18 +21,47 @@ export function formatDate(date: Date): string {
   return date.toISOString().split("T")[0];
 }
 
-export function generateFrontmatter(frontmatter: PostFrontmatter): string {
+/** A JSON string or list of strings is also a valid YAML flow scalar or sequence. */
+const quote = (value: string | string[]): string => JSON.stringify(value);
+
+/**
+ * Builds the frontmatter block that opens a new note file.
+ *
+ * Args:
+ *   frontmatter: The title, date, excerpt and tags to write.
+ *
+ * Returns:
+ *   The YAML frontmatter between `---` fences, followed by a blank line for the body.
+ */
+export function generateFrontmatter(frontmatter: NoteFrontmatter): string {
   return `---
-title: ${frontmatter.title}
-date: ${frontmatter.date}
-excerpt: ${frontmatter.excerpt}
-tags: []
+title: ${quote(frontmatter.title)}
+date: ${quote(frontmatter.date)}
+excerpt: ${quote(frontmatter.excerpt)}
+tags: ${quote(frontmatter.tags)}
 ---
 
 `;
 }
 
-export function createPost(title: string, contentDirectory: string = CONTENT_DIR): string {
+/**
+ * Writes a new note file for Marcelo, dated today, with an empty excerpt and no tags.
+ *
+ * Args:
+ *   title: The note's title; its slug becomes the filename.
+ *   contentDirectory: Folder to write into; defaults to the site's notes folder.
+ *
+ * Returns:
+ *   The path of the file written.
+ *
+ * Raises:
+ *   Error: The title has no letters or digits to build a filename from, or a note with the same
+ *     slug already exists.
+ */
+export function createNote(
+  title: string,
+  contentDirectory: string = NOTES_CONTENT_DIRECTORY
+): string {
   const slug = slugify(title);
 
   if (!slug) {
@@ -44,10 +72,10 @@ export function createPost(title: string, contentDirectory: string = CONTENT_DIR
   const filepath = join(contentDirectory, filename);
 
   if (existsSync(filepath)) {
-    throw new Error(`Post already exists at ${filepath}`);
+    throw new Error(`Note already exists at ${filepath}`);
   }
 
-  const frontmatter: PostFrontmatter = {
+  const frontmatter: NoteFrontmatter = {
     title,
     date: formatDate(new Date()),
     excerpt: "",
@@ -63,12 +91,12 @@ function runCli(): void {
 
   if (!title) {
     console.error("Usage: pnpm new-post <title>");
-    console.error('Example: pnpm new-post "My New Blog Post"');
+    console.error('Example: pnpm new-post "My New Note"');
     process.exit(1);
   }
 
   try {
-    console.log(`Created: ${createPost(title)}`);
+    console.log(`Created: ${createNote(title)}`);
   } catch (error) {
     console.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);

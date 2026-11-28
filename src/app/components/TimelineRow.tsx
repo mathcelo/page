@@ -1,5 +1,6 @@
 import React from 'react';
 import InstitutionName from '@/app/components/InstitutionName';
+import { NOTES_CONTENT_DIRECTORY, noteHref, readNotes } from '@/app/notes/notes';
 import type { TimelineEntry } from '@/content/resume';
 
 interface TimelineRowProps {
@@ -8,6 +9,21 @@ interface TimelineRowProps {
 }
 
 const CHIP_LINK = 'text-teal underline underline-offset-4 hover:text-rust';
+
+type TimelineChip = TimelineEntry['chips'][number];
+
+const noteHrefBySlug = (slug: string): string => {
+  const note = readNotes().find((candidate) => candidate.slug === slug);
+  if (!note) {
+    throw new Error(
+      `Timeline chip links note '${slug}', but ${NOTES_CONTENT_DIRECTORY} has no ${slug}.mdx`
+    );
+  }
+  return noteHref(note);
+};
+
+const chipUrl = (chip: TimelineChip): string | undefined =>
+  chip.noteSlug === undefined ? chip.url : noteHrefBySlug(chip.noteSlug);
 
 /** Chips with a URL open it; the rest point at the matching project on this page. */
 const Chip = ({ label, url }: { label: string; url?: string }): React.ReactElement => {
@@ -53,7 +69,7 @@ const TimelineRow = ({ entry, current }: TimelineRowProps): React.ReactElement =
             {entry.chips.map((chip) => (
               <li key={chip.label}>
                 <span aria-hidden='true' className='text-meta'>see: </span>
-                <Chip label={chip.label} url={chip.url} />
+                <Chip label={chip.label} url={chipUrl(chip)} />
               </li>
             ))}
           </ul>

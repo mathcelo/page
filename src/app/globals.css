@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Light syntax highlighting theme for blog code blocks */
+/* Light syntax highlighting theme for note code blocks */
 @import 'highlight.js/styles/github.css';
 
 @layer base {

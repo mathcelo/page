@@ -6,13 +6,13 @@ import React from 'react';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeSlug from 'rehype-slug';
 import {
-  BLOG_CONTENT_DIRECTORY,
-  formatPostDate,
-  listPostFilenames,
-  readPostBySlug,
-  slugFromFilename,
-} from '@/app/blog/posts';
-import type { Post } from '@/app/blog/posts';
+  NOTES_CONTENT_DIRECTORY,
+  formatNoteDate,
+  formatNoteTags,
+  readNoteBySlug,
+  readOwnNotes,
+} from '@/app/notes/notes';
+import type { OwnNote } from '@/app/notes/notes';
 import ShellPrompt from '@/app/components/ShellPrompt';
 import { mdxComponents } from '@/app/mdx-components';
 
@@ -31,15 +31,15 @@ const ARTICLE_STYLE = [
 ].join(' ');
 
 export function generateStaticParams(): { slug: string }[] {
-  const filenames = listPostFilenames();
-  if (filenames.length === 0) {
+  const notes = readOwnNotes();
+  if (notes.length === 0) {
     // output: 'export' rejects a route whose generateStaticParams is empty,
     // with an error that names neither this route nor the cause.
     throw new Error(
-      `No .mdx posts in ${BLOG_CONTENT_DIRECTORY}; static export needs at least one.`
+      `No .mdx notes in ${NOTES_CONTENT_DIRECTORY}; static export needs at least one.`
     );
   }
-  return filenames.map((filename) => ({ slug: slugFromFilename(filename) }));
+  return notes.map((note) => ({ slug: note.slug }));
 }
 
 export async function generateMetadata({
@@ -48,59 +48,57 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = readPostBySlug(slug);
-  if (!post) return {};
+  const note = readNoteBySlug(slug);
+  if (!note) return {};
 
-  return { title: post.title, description: post.excerpt };
+  return { title: note.title, description: note.excerpt };
 }
 
-const PostHeader = ({ post }: { post: Post }): React.ReactElement => (
+const NoteHeader = ({ note }: { note: OwnNote }): React.ReactElement => (
   <header className='border-b border-rule pb-10'>
-    <Link href='/blog' className={BACK_LINK}>&larr; all notes</Link>
+    <Link href='/notes' className={BACK_LINK}>&larr; all notes</Link>
     <p className='mt-8 text-[0.9375rem]'>
-      <ShellPrompt command={`cat ${post.slug}.mdx`} path='~/notes' />
+      <ShellPrompt command={`cat ${note.slug}.mdx`} path='~/notes' />
     </p>
     <div className='mt-5 flex flex-wrap gap-x-4 gap-y-2 text-[0.8125rem]'>
-      <time dateTime={post.date} className='text-meta'>{formatPostDate(post.date)}</time>
-      {post.tags.length > 0 && <span className='text-teal'>{post.tags.join(' · ')}</span>}
+      <time dateTime={note.date} className='text-meta'>{formatNoteDate(note.date)}</time>
+      {note.tags.length > 0 && <span className='text-teal'>{formatNoteTags(note.tags)}</span>}
     </div>
     <h1 className={[
       'mt-4 text-[clamp(2.25rem,6vw,3.75rem)] font-medium leading-[1.05]',
       'tracking-[-0.055em] text-balance',
     ].join(' ')}>
-      {post.title}
+      {note.title}
     </h1>
-    {post.excerpt && (
-      <p className='mt-5 max-w-[48ch] font-sans text-xl leading-[1.6] text-copy text-pretty'>
-        {post.excerpt}
-      </p>
-    )}
+    <p className='mt-5 max-w-[48ch] font-sans text-xl leading-[1.6] text-copy text-pretty'>
+      {note.excerpt}
+    </p>
   </header>
 );
 
-export default async function BlogPostPage({
+export default async function NotePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<React.ReactElement> {
   const { slug } = await params;
-  const post = readPostBySlug(slug);
-  if (!post) notFound();
+  const note = readNoteBySlug(slug);
+  if (!note) notFound();
 
   return (
     <div className='px-5 py-10 compact:px-10 compact:py-14'>
       <div className='mx-auto w-full max-w-[720px]'>
-        <PostHeader post={post} />
+        <NoteHeader note={note} />
         <article className={ARTICLE_STYLE}>
           <MDXRemote
-            source={post.content}
+            source={note.content}
             components={mdxComponents}
             options={{
               mdxOptions: { rehypePlugins: [rehypeHighlight, rehypeSlug] },
             }}
           />
         </article>
-        <Link href='/blog' className={`mt-14 inline-block ${BACK_LINK}`}>
+        <Link href='/notes' className={`mt-14 inline-block ${BACK_LINK}`}>
           &larr; all notes
         </Link>
       </div>
