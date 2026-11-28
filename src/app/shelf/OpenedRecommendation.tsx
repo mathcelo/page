@@ -24,6 +24,7 @@ interface OpenedRecommendationProps {
   recommendation: Recommendation;
   /** Matches the bookcase row, so the panel sits on the shelf beside the tilted spine. */
   heightPx: number;
+  ref: React.Ref<HTMLDivElement>;
 }
 
 /**
@@ -33,8 +34,13 @@ interface OpenedRecommendationProps {
 const OpenedRecommendation = ({
   recommendation,
   heightPx,
+  ref,
 }: OpenedRecommendationProps): React.ReactElement => (
-  <div className='flex animate-split-open items-end overflow-hidden' style={{ height: heightPx }}>
+  <div
+    ref={ref}
+    className='flex animate-split-open items-end overflow-hidden'
+    style={{ height: heightPx }}
+  >
     <div
       className={[
         'ml-3 w-[min(348px,80vw)] animate-page-in overflow-y-auto',

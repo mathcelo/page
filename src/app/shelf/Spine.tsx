@@ -1,69 +1,35 @@
 import React from 'react';
 
 import type { Format, Recommendation } from '@/app/shelf/recommendations';
+import {
+  INNER_WIDTH,
+  LINE_PX,
+  SHELF_ROW_HEIGHT_PX,
+  spineLayout,
+  spineLooks,
+  type SpineLayout,
+  type SpineLine,
+} from '@/app/shelf/spines';
 
-const INNER_WIDTH: Record<Format, number> = { book: 3, article: 2, talk: 3 };
-
-/** One line of spine art: `|`-style frame characters around an inner run of marks. */
-interface SpineLine {
-  left: string;
-  inner: string;
-  right: string;
-}
-
-const framed = (inner: string): SpineLine => ({ left: '|', inner, right: '|' });
-
-const edge = (corner: string, width: number): SpineLine => ({
-  left: corner,
-  inner: '-'.repeat(width),
-  right: corner,
-});
-
-const headerMarks = (format: Format, width: number): SpineLine[] => {
-  if (format === 'talk') return [framed(`[${' '.repeat(width - 2)}]`), framed('-'.repeat(width))];
-  if (format === 'article') return [framed('~'.repeat(width))];
-  return [framed('='.repeat(width))];
-};
-
-const footerMarks = (format: Format, width: number): SpineLine[] =>
-  format === 'book' ? [framed('='.repeat(width))] : [];
-
-/** Where everything sits on a spine, counted in lines from the top. */
-interface SpineLayout {
-  lines: SpineLine[];
-  titleTopLine: number;
-  titleLines: number;
-}
-
-/** One blank line separates the title from the marks above and below it. */
-const spineLayout = (format: Format, heightLines: number): SpineLayout => {
-  const width = INNER_WIDTH[format];
-  const header = headerMarks(format, width);
-  const footer = footerMarks(format, width);
-  const blankCount = heightLines - 2 - header.length - footer.length;
-  const blank = Array.from({ length: blankCount }, () => framed(' '.repeat(width)));
-  return {
-    lines: [edge('.', width), ...header, ...blank, ...footer, edge("'", width)],
-    titleTopLine: 1 + header.length + 1,
-    titleLines: blankCount - 2,
-  };
-};
-
-const LINE_PX = 12;
-
-/** Height of one shelf in the bookcase: room for the tallest spine plus its tilt. */
-export const SHELF_ROW_HEIGHT_PX = 22 * LINE_PX;
-const HEIGHT_LINES = 16;
+const SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+const DIMMED_OPACITY = 0.16;
+const INK = '#0F1E22';
+const OPEN_TILT = 'translate(-3px, -8px) rotate(-9deg)';
 
 interface SpineProps {
   recommendation: Recommendation;
   open: boolean;
   /** Set when a Format filter is on and this Recommendation is another Format. */
   dimmed: boolean;
+  /** Resting lean in degrees; positive leans right. */
+  leanDegrees: number;
   onToggle: () => void;
 }
 
-const SpineArt = ({ lines }: { lines: SpineLine[] }): React.ReactElement => (
+const SpineArt = ({ lines, frameColour }: {
+  lines: SpineLine[];
+  frameColour: string;
+}): React.ReactElement => (
   <pre
     aria-hidden='true'
     className='m-0 font-mono text-[12px]'
@@ -72,9 +38,9 @@ const SpineArt = ({ lines }: { lines: SpineLine[] }): React.ReactElement => (
     {lines.map((line, index) => (
       <React.Fragment key={index}>
         {index > 0 && '\n'}
-        <span>{line.left}</span>
-        <span>{line.inner}</span>
-        <span>{line.right}</span>
+        <span style={{ color: frameColour }}>{line.left}</span>
+        <span style={{ color: line.innerIsFrame ? frameColour : INK }}>{line.inner}</span>
+        <span style={{ color: frameColour }}>{line.right}</span>
       </React.Fragment>
     ))}
   </pre>
@@ -110,22 +76,67 @@ const SidewaysTitle = ({ title, format, layout }: {
   </span>
 );
 
-/** A Recommendation drawn as an ASCII book spine; pressing it opens or closes the book. */
-const Spine = ({ recommendation, open, dimmed, onToggle }: SpineProps): React.ReactElement => {
-  const { format, title } = recommendation;
-  const layout = spineLayout(format, HEIGHT_LINES);
+/** An open book tilts out around its bottom-left corner; a leaning one rests on its low corner. */
+const tiltStyle = (open: boolean, leanDegrees: number): React.CSSProperties => {
+  if (open) return { transform: OPEN_TILT, transformOrigin: 'bottom left' };
+  if (leanDegrees === 0) return {};
+  return {
+    transform: `rotate(${leanDegrees}deg)`,
+    transformOrigin: leanDegrees > 0 ? 'bottom right' : 'bottom left',
+  };
+};
+
+/** Room beside a leaning book so its top clears the neighbour it leans towards. */
+const leanRoom = (heightLines: number, leanDegrees: number): React.CSSProperties => {
+  const leanRadians = (Math.abs(leanDegrees) * Math.PI) / 180;
+  const roomPx = Math.round(heightLines * LINE_PX * Math.sin(leanRadians));
+  if (leanDegrees > 0) return { marginRight: roomPx };
+  if (leanDegrees < 0) return { marginLeft: roomPx };
+  return {};
+};
+
+/**
+ * A Recommendation drawn as an ASCII book spine; pressing it opens or closes the book.
+ *
+ * The outer box carries `data-glide`, which the Shelf uses to glide spines to new positions.
+ */
+const Spine = ({
+  recommendation,
+  open,
+  dimmed,
+  leanDegrees,
+  onToggle,
+}: SpineProps): React.ReactElement => {
+  const { format, title, slug } = recommendation;
+  const { heightLines, frameColour } = spineLooks(title);
+  const layout = spineLayout(format, heightLines);
+  const upright = !open && leanDegrees === 0;
   return (
-    <button
-      type='button'
-      onClick={onToggle}
-      aria-expanded={open}
-      title={title}
-      style={{ opacity: dimmed ? 0.16 : 1 }}
-      className='relative block text-left'
+    <div
+      data-glide={slug}
+      className='flex items-end'
+      style={{ height: SHELF_ROW_HEIGHT_PX, ...leanRoom(heightLines, leanDegrees) }}
     >
-      <SpineArt lines={layout.lines} />
-      <SidewaysTitle title={title} format={format} layout={layout} />
-    </button>
+      <button
+        type='button'
+        onClick={onToggle}
+        aria-expanded={open}
+        title={title}
+        style={{
+          opacity: dimmed ? DIMMED_OPACITY : 1,
+          transition: `transform 450ms ${SPRING}, opacity 250ms ease-out`,
+          ...tiltStyle(open, leanDegrees),
+        }}
+        className={[
+          'relative block text-left',
+          open ? 'z-10 bg-surface' : '',
+          upright ? 'hover:-translate-y-1' : '',
+        ].join(' ')}
+      >
+        <SpineArt lines={layout.lines} frameColour={frameColour} />
+        <SidewaysTitle title={title} format={format} layout={layout} />
+      </button>
+    </div>
   );
 };
 
