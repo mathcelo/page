@@ -41,7 +41,7 @@ const FormatFilter = ({
     </button>
     {FORMAT_LEGEND.map(({ format, mark, plural }) => {
       const pressed = picked === format;
-      const count = recommendations.filter((recommendation) => recommendation.format === format);
+      const matching = recommendations.filter((recommendation) => recommendation.format === format);
       return (
         <button
           key={format}
@@ -53,7 +53,7 @@ const FormatFilter = ({
           <span aria-hidden='true' className={pressed ? 'text-accent-wash' : 'text-teal'}>
             {mark}
           </span>
-          {plural} {count.length}
+          {plural} {matching.length}
         </button>
       );
     })}
