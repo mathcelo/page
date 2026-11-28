@@ -61,9 +61,12 @@ const readLink = (frontmatter: Frontmatter, filename: string): string => {
   return value;
 };
 
-const FORMATS: readonly Format[] = ['book', 'article', 'talk'];
+/** Every Format, in the order the Shelf lists them. */
+export const FORMATS: readonly Format[] = ['book', 'article', 'talk'];
 
-const isFormat = (value: unknown): value is Format => FORMATS.some((format) => format === value);
+/** Whether a value read from a file or the command line names a Format. */
+export const isFormat = (value: unknown): value is Format =>
+  FORMATS.some((format) => format === value);
 
 const readFormat = (frontmatter: Frontmatter, filename: string): Format => {
   const value = frontmatter.format;

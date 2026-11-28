@@ -11,6 +11,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "new-post": "tsx scripts/new-post.ts",
+    "new-recommendation": "tsx scripts/new-recommendation.ts",
     "generate-portrait-ascii": "tsx scripts/generate-portrait-ascii.ts"
   },
   "dependencies": {
