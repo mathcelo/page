@@ -1,6 +1,6 @@
-import PostImage from '@/app/components/PostImage';
+import NoteImage from '@/app/components/NoteImage';
 
 /** Element overrides applied when rendering note MDX. */
 export const mdxComponents = {
-  img: PostImage,
+  img: NoteImage,
 };
