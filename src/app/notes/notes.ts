@@ -121,6 +121,11 @@ const readNote = (filename: string, directory: string): Note => {
   if (data.publisher === undefined && data.url === undefined) {
     return { ...fields, kind: 'own', publisher: AUTHOR_NAME, content };
   }
+  if (content.trim() !== '') {
+    throw new Error(
+      `${filename}: a note from another publisher must have no body; its text lives at its url`
+    );
+  }
   return {
     ...fields,
     kind: 'other-publisher',

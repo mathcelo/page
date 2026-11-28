@@ -325,6 +325,20 @@ describe('readNotes frontmatter checks', () => {
     expect(() => readNotes(directory)).toThrow(/bare\.mdx.*'title'/);
   });
 
+  it('rejects a body on a note from another publisher, naming the file', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'linked.mdx', OTHER_PUBLISHER_FRONTMATTER, 'Stray body text.');
+
+    expect(() => readNotes(directory)).toThrow(/linked\.mdx.*body/);
+  });
+
+  it('accepts a whitespace-only body on a note from another publisher', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'linked.mdx', OTHER_PUBLISHER_FRONTMATTER, '  \n\t\n');
+
+    expect(readNotes(directory)[0]?.kind).toBe('other-publisher');
+  });
+
   it('rejects frontmatter that is not valid YAML', () => {
     const directory = makeFixtureDirectory();
     writeFixtureNote(directory, 'broken.mdx', ['title: [unclosed']);
