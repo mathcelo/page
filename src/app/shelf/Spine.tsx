@@ -12,7 +12,6 @@ import {
 
 const SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 const DIMMED_OPACITY = 0.16;
-const INK = '#0F1E22';
 const OPEN_TILT = 'translate(-3px, -8px) rotate(-9deg)';
 
 interface SpineProps {
@@ -25,6 +24,7 @@ interface SpineProps {
   onToggle: () => void;
 }
 
+/** The frame takes the spine's colour; marks and blank space between the sides are ink. */
 const SpineArt = ({ lines, frameColour }: {
   lines: SpineLine[];
   frameColour: string;
@@ -32,14 +32,14 @@ const SpineArt = ({ lines, frameColour }: {
   <pre
     aria-hidden='true'
     className='m-0 font-mono text-[12px]'
-    style={{ lineHeight: `${LINE_PX}px` }}
+    style={{ lineHeight: `${LINE_PX}px`, color: frameColour }}
   >
     {lines.map((line, index) => (
       <React.Fragment key={index}>
         {index > 0 && '\n'}
-        <span style={{ color: frameColour }}>{line.left}</span>
-        <span style={{ color: line.innerIsFrame ? frameColour : INK }}>{line.inner}</span>
-        <span style={{ color: frameColour }}>{line.right}</span>
+        {line.left}
+        {line.innerIsFrame ? line.inner : <span className='text-ink'>{line.inner}</span>}
+        {line.right}
       </React.Fragment>
     ))}
   </pre>

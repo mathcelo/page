@@ -1,3 +1,4 @@
+import { PALETTE } from '@/app/palette';
 import { FORMAT_FACTS, type Format } from '@/app/shelf/recommendation';
 
 /** Spines are drawn in the mono face on a 12px line. */
@@ -8,8 +9,11 @@ export const ROW_HEIGHT_PX = 22 * LINE_PX;
 
 const SHORTEST_SPINE_LINES = 14;
 
-/** Teal, rust, cyan and charcoal from the site palette. */
-const FRAME_COLOURS = ['#056676', '#A94E2E', '#00879A', '#2C3B3E'];
+/**
+ * The site's teal, rust and charcoal, plus a deep cyan only spine frames use: the site's own
+ * accent cyan is too light to read as a thin frame on white.
+ */
+const FRAME_COLOURS = [PALETTE.teal, PALETTE.rust, '#00879A', PALETTE['ink-muted']];
 
 /** One line of spine art: frame characters around an inner run of marks or blank space. */
 export interface SpineLine {
@@ -92,7 +96,7 @@ export const spineLooks = (title: string): SpineLooks => {
   const hash = titleHash(title);
   return {
     heightLines: SHORTEST_SPINE_LINES + dial(hash, 0, 4) * 2,
-    frameColour: FRAME_COLOURS[dial(hash, 1, FRAME_COLOURS.length)] ?? '#056676',
+    frameColour: FRAME_COLOURS[dial(hash, 1, FRAME_COLOURS.length)] ?? PALETTE.teal,
   };
 };
 

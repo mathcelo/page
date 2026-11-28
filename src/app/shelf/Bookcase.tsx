@@ -1,9 +1,8 @@
 import React from 'react';
 
+import { PALETTE } from '@/app/palette';
 import { LINE_PX, ROW_HEIGHT_PX } from '@/app/shelf/spines';
 
-const INK = '#0F1E22';
-const PLANK_FILL = '#E9F0F1';
 /** Width of one 12px mono character. */
 const CHARACTER_PX = 7.2;
 const PLANK_PX = 14;
@@ -17,14 +16,14 @@ const svgTile = (widthPx: number, heightPx: number, body: string): string => {
 
 const character = (text: string, baselinePx: number): string =>
   `<text y='${baselinePx}' font-family='ui-monospace, Menlo, monospace' font-size='12' ` +
-  `fill='${INK}'>${text}</text>`;
+  `fill='${PALETTE.ink}'>${text}</text>`;
 
 /** A full-width band of `=` on a light fill under each row, repeating every row. */
 const PLANK_TILE = svgTile(
   CHARACTER_PX,
   ROW_PERIOD_PX,
   `<rect y='${ROW_HEIGHT_PX + 1}' width='${CHARACTER_PX}' height='${PLANK_PX}' ` +
-    `fill='${PLANK_FILL}'/>${character('=', ROW_HEIGHT_PX + 12)}`,
+    `fill='${PALETTE['rule-faint']}'/>${character('=', ROW_HEIGHT_PX + 12)}`,
 );
 const SIDE_TILE = svgTile(CHARACTER_PX, LINE_PX, character('|', 10));
 const TOP_TILE = svgTile(CHARACTER_PX, LINE_PX, character('_', 9));
