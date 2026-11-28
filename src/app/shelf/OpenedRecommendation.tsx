@@ -3,6 +3,7 @@ import React from 'react';
 
 import ShellPrompt from '@/app/components/ShellPrompt';
 import { finishedLine, type Recommendation } from '@/app/shelf/recommendation';
+import { LINE_PX, ROW_HEIGHT_PX } from '@/app/shelf/spines';
 
 const LINK_STYLE = 'text-teal hover:text-rust';
 
@@ -11,31 +12,29 @@ const PARAGRAPH_BREAK = /\n[ \t]*\n\s*/;
 
 interface OpenedRecommendationProps {
   recommendation: Recommendation;
-  /** Matches the bookcase row, so the panel sits on the row beside the tilted spine. */
-  heightPx: number;
   ref: React.Ref<HTMLDivElement>;
 }
 
 /**
  * The opened book: the Shelf splits open beside the spine and shows `cat shelf/<slug>.md`
- * output, revealed left to right.
+ * output, revealed left to right. It is one bookcase row tall, so it sits on the row beside the
+ * tilted spine.
  */
 const OpenedRecommendation = ({
   recommendation,
-  heightPx,
   ref,
 }: OpenedRecommendationProps): React.ReactElement => (
   <div
     ref={ref}
     className='flex animate-split-open items-end overflow-hidden'
-    style={{ height: heightPx }}
+    style={{ height: ROW_HEIGHT_PX }}
   >
     <div
       className={[
         'ml-3 w-[min(348px,80vw)] animate-page-in overflow-y-auto',
         'border border-ink bg-surface px-3 py-2 text-xs',
       ].join(' ')}
-      style={{ maxHeight: heightPx - 12 }}
+      style={{ maxHeight: ROW_HEIGHT_PX - LINE_PX }}
     >
       <p><ShellPrompt command={`cat shelf/${recommendation.slug}.md`} /></p>
       <h2 className='mt-2 text-sm font-medium leading-snug'>{recommendation.title}</h2>

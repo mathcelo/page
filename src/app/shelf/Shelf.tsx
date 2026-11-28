@@ -9,7 +9,7 @@ import { useSpineGlide } from '@/app/shelf/glide';
 import OpenedRecommendation from '@/app/shelf/OpenedRecommendation';
 import type { Format, Recommendation } from '@/app/shelf/recommendation';
 import Spine from '@/app/shelf/Spine';
-import { leanDegreesFor, ROW_HEIGHT_PX } from '@/app/shelf/spines';
+import { leanDegreesFor } from '@/app/shelf/spines';
 
 interface ShelfProps {
   recommendations: Recommendation[];
@@ -77,7 +77,6 @@ const Shelf = ({
               <OpenedRecommendation
                 ref={openedRef}
                 recommendation={recommendation}
-                heightPx={ROW_HEIGHT_PX}
               />
             )}
           </React.Fragment>
