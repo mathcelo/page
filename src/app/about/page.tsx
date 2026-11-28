@@ -144,7 +144,7 @@ const Achievements = (): React.ReactElement => (
 const SeeAlso = (): React.ReactElement => (
   <ManSection id='see-also' title='See also'>
     <p className='mb-4 text-[0.9375rem]'>
-      <Link href='/blog' className={LINK_STYLE}>
+      <Link href='/notes' className={LINK_STYLE}>
         notes
       </Link>
     </p>
