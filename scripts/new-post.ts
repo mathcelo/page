@@ -24,6 +24,15 @@ export function formatDate(date: Date): string {
 /** A JSON string or list of strings is also a valid YAML flow scalar or sequence. */
 const quote = (value: string | string[]): string => JSON.stringify(value);
 
+/**
+ * Builds the frontmatter block that opens a new note file.
+ *
+ * Args:
+ *   frontmatter: The title, date, excerpt and tags to write.
+ *
+ * Returns:
+ *   The YAML frontmatter between `---` fences, followed by a blank line for the body.
+ */
 export function generateFrontmatter(frontmatter: NoteFrontmatter): string {
   return `---
 title: ${quote(frontmatter.title)}
@@ -35,6 +44,20 @@ tags: ${quote(frontmatter.tags)}
 `;
 }
 
+/**
+ * Writes a new note file for Marcelo, dated today, with an empty excerpt and no tags.
+ *
+ * Args:
+ *   title: The note's title; its slug becomes the filename.
+ *   contentDirectory: Folder to write into; defaults to the site's notes folder.
+ *
+ * Returns:
+ *   The path of the file written.
+ *
+ * Raises:
+ *   Error: The title has no letters or digits to build a filename from, or a note with the same
+ *     slug already exists.
+ */
 export function createNote(
   title: string,
   contentDirectory: string = NOTES_CONTENT_DIRECTORY
