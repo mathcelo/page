@@ -1,10 +1,13 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import matter from 'gray-matter';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { createPost, formatDate, generateFrontmatter, slugify } from './new-post';
+import { readNotes } from '@/app/notes/notes';
+import { createNote, formatDate, generateFrontmatter, slugify } from './new-post';
 
 const fixtureDirectories: string[] = [];
 
@@ -12,6 +15,11 @@ const makeFixtureDirectory = (): string => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'new-post-test-'));
   fixtureDirectories.push(directory);
   return directory;
+};
+
+const fillInExcerpt = (filepath: string, excerpt: string): void => {
+  const text = fs.readFileSync(filepath, 'utf8');
+  fs.writeFileSync(filepath, text.replace('excerpt: ""', `excerpt: ${JSON.stringify(excerpt)}`));
 };
 
 afterEach(() => {
@@ -66,7 +74,7 @@ describe('formatDate', () => {
 
 describe('generateFrontmatter', () => {
   const text = generateFrontmatter({
-    title: 'My Post',
+    title: 'My Note',
     date: '2026-08-18',
     excerpt: '',
     tags: [],
@@ -78,19 +86,30 @@ describe('generateFrontmatter', () => {
   });
 
   it('round-trips through gray-matter with the title intact', () => {
-    expect(matter(text).data.title).toBe('My Post');
+    expect(matter(text).data.title).toBe('My Note');
   });
 
-  it('writes the date unquoted so YAML parses it as a UTC date', () => {
-    const parsedDate = matter(text).data.date;
-    expect(parsedDate).toBeInstanceOf(Date);
-    expect(parsedDate.toISOString()).toBe('2026-08-18T00:00:00.000Z');
+  it('quotes every value', () => {
+    expect(text).toContain('title: "My Note"\n');
+    expect(text).toContain('date: "2026-08-18"\n');
+    expect(text).toContain('excerpt: ""\n');
   });
 
   it('leaves the excerpt empty and the tag list empty', () => {
     const { data } = matter(text);
-    expect(data.excerpt).toBeNull();
+    expect(data.excerpt).toBe('');
     expect(data.tags).toEqual([]);
+  });
+
+  it('writes the tags it is given', () => {
+    const tagged = generateFrontmatter({
+      title: 'My Note',
+      date: '2026-08-18',
+      excerpt: '',
+      tags: ['rust', 'type: systems'],
+    });
+
+    expect(matter(tagged).data.tags).toEqual(['rust', 'type: systems']);
   });
 
   it('produces no body content', () => {
@@ -98,48 +117,84 @@ describe('generateFrontmatter', () => {
   });
 });
 
-describe('createPost', () => {
+describe('createNote', () => {
   it('writes a slugified .mdx file into the given directory and returns its path', () => {
     const directory = makeFixtureDirectory();
 
-    const filepath = createPost('  Spaces & Symbols!! ', directory);
+    const filepath = createNote('  Spaces & Symbols!! ', directory);
 
     expect(filepath).toBe(path.join(directory, 'spaces-symbols.mdx'));
     expect(fs.existsSync(filepath)).toBe(true);
   });
 
-  it("stamps the post with today's date and the untouched title", () => {
+  it("stamps the note with today's date and the untouched title", () => {
     const directory = makeFixtureDirectory();
     const before = formatDate(new Date());
 
-    const filepath = createPost('Hygiene Probe Post', directory);
+    const filepath = createNote('Hygiene Probe Note', directory);
     const after = formatDate(new Date());
 
     const { data } = matter(fs.readFileSync(filepath, 'utf8'));
-    expect(data.title).toBe('Hygiene Probe Post');
-    expect([before, after]).toContain(formatDate(data.date));
+    expect(data.title).toBe('Hygiene Probe Note');
+    expect([before, after]).toContain(data.date);
   });
 
-  it('refuses to overwrite an existing post, naming the clashing path', () => {
+  it('refuses to overwrite an existing note, naming the clashing path', () => {
     const directory = makeFixtureDirectory();
-    createPost('Hygiene Probe Post', directory);
+    createNote('Hygiene Probe Note', directory);
 
-    expect(() => createPost('Hygiene Probe Post', directory)).toThrow(
-      /already exists at .*hygiene-probe-post\.mdx/
+    expect(() => createNote('Hygiene Probe Note', directory)).toThrow(
+      /already exists at .*hygiene-probe-note\.mdx/
     );
   });
 
   it('rejects titles that slugify to an empty string instead of writing ".mdx"', () => {
     const directory = makeFixtureDirectory();
 
-    expect(() => createPost('¡¿!? 🎉', directory)).toThrow(/no letters or digits/);
+    expect(() => createNote('¡¿!? 🎉', directory)).toThrow(/no letters or digits/);
     expect(fs.readdirSync(directory)).toEqual([]);
   });
 
-  it('treats titles that slugify identically as the same post', () => {
+  it('treats titles that slugify identically as the same note', () => {
     const directory = makeFixtureDirectory();
-    createPost('Hello, World!', directory);
+    createNote('Hello, World!', directory);
 
-    expect(() => createPost('HELLO world', directory)).toThrow(/already exists/);
+    expect(() => createNote('HELLO world', directory)).toThrow(/already exists/);
+  });
+
+  it('writes a note the notes module reads back once the excerpt is filled in', () => {
+    const directory = makeFixtureDirectory();
+
+    const filepath = createNote('Rust: borrow checker #2', directory);
+    fillInExcerpt(filepath, 'Why the borrow checker rejects this.');
+
+    const [note] = readNotes(directory);
+    expect(note.title).toBe('Rust: borrow checker #2');
+    expect(note.slug).toBe('rust-borrow-checker-2');
+    expect(note.excerpt).toBe('Why the borrow checker rejects this.');
+  });
+});
+
+describe('new-post command', () => {
+  const repositoryRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+  const tsx = path.join(repositoryRoot, 'node_modules', '.bin', 'tsx');
+
+  it("writes the note into the notes module's folder under the working directory", () => {
+    const workingDirectory = makeFixtureDirectory();
+    const notesFolder = path.join(workingDirectory, 'src', 'content', 'notes');
+    fs.mkdirSync(notesFolder, { recursive: true });
+
+    execFileSync(
+      tsx,
+      [
+        '--tsconfig',
+        path.join(repositoryRoot, 'tsconfig.json'),
+        path.join(repositoryRoot, 'scripts', 'new-post.ts'),
+        'Rust: borrow checker #2',
+      ],
+      { cwd: workingDirectory }
+    );
+
+    expect(fs.readdirSync(notesFolder)).toEqual(['rust-borrow-checker-2.mdx']);
   });
 });
