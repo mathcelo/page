@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import React from 'react';
-import { formatNoteDate, readNotes } from '@/app/notes/notes';
-import AuthorList from '@/app/components/AuthorList';
-import ListingEntry from '@/app/components/ListingEntry';
+import { readNotes } from '@/app/notes/notes';
+import NoteRow from '@/app/components/NoteRow';
 import ShellPrompt from '@/app/components/ShellPrompt';
-import { EXTERNAL_WRITING } from '@/content/resume';
 
 const NOTES_INTRO =
   'A running collection of work and ideas.';
@@ -13,18 +11,6 @@ export const metadata: Metadata = {
   title: 'Notes',
   description: NOTES_INTRO,
 };
-
-const EntryMeta = ({ date, source, tags }: {
-  date: string;
-  source?: string;
-  tags: readonly string[];
-}): React.ReactElement => (
-  <>
-    <time dateTime={date}>{formatNoteDate(date)}</time>
-    {source && <span className='block text-rust'>{source}</span>}
-    {tags.length > 0 && <span className='block text-teal'>{tags.join(' · ')}</span>}
-  </>
-);
 
 const NotesIndexPage = (): React.ReactElement => {
   const notes = readNotes();
@@ -48,38 +34,12 @@ const NotesIndexPage = (): React.ReactElement => {
           'tracking-[0.08em] text-meta wide:grid',
         ].join(' ')}
       >
-        <span>date / source</span>
+        <span>date / publisher</span>
         <span>title</span>
       </div>
       <ul className='mt-10 border-b border-rule wide:mt-0'>
-        {EXTERNAL_WRITING.map((entry) => (
-          <ListingEntry
-            key={entry.url}
-            href={entry.url}
-            title={entry.title}
-            meta={
-              <EntryMeta
-                date={entry.date}
-                source={entry.source}
-                tags={entry.tags}
-              />
-            }
-            detail={<AuthorList authors={entry.authors} />}
-            headingLevel='h2'
-            external
-          />
-        ))}
         {notes.map((note) => (
-          <ListingEntry
-            key={note.slug}
-            href={`/notes/${note.slug}`}
-            title={note.title}
-            meta={
-              <EntryMeta date={note.date} tags={note.tags} />
-            }
-            detail={note.excerpt}
-            headingLevel='h2'
-          />
+          <NoteRow key={note.slug} note={note} headingLevel='h2' />
         ))}
       </ul>
     </div>
