@@ -26,12 +26,12 @@ const OpenedRecommendation = ({
 }: OpenedRecommendationProps): React.ReactElement => (
   <div
     ref={ref}
-    className='flex animate-split-open items-end overflow-hidden'
+    className='flex min-w-0 animate-split-open items-end overflow-hidden'
     style={{ height: ROW_HEIGHT_PX }}
   >
     <div
       className={[
-        'ml-3 w-[min(348px,80vw)] animate-page-in overflow-y-auto',
+        'ml-3 w-[min(348px,80vw)] max-w-[calc(100%-0.75rem)] animate-page-in overflow-y-auto',
         'border border-ink bg-surface px-3 py-2 text-xs',
       ].join(' ')}
       style={{ maxHeight: ROW_HEIGHT_PX - LINE_PX }}

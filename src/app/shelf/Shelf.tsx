@@ -68,7 +68,8 @@ const Shelf = ({
       </div>
       <Bookcase ref={bookcaseRef}>
         {recommendations.map((recommendation, index) => (
-          <React.Fragment key={recommendation.slug}>
+          // One box per book that never wraps inside, so an open book's panel stays on its row.
+          <div key={recommendation.slug} className='flex max-w-full items-end'>
             <Spine
               recommendation={recommendation}
               open={recommendation.slug === openSlug}
@@ -82,7 +83,7 @@ const Shelf = ({
                 recommendation={recommendation}
               />
             )}
-          </React.Fragment>
+          </div>
         ))}
       </Bookcase>
     </>
