@@ -97,6 +97,15 @@ pnpm new-post "My New Note"
 
 The command creates a dated draft under `src/content/notes/`. Add an excerpt, tags, and the note body before publishing it; the build fails while the title, date or excerpt is missing.
 
+Add a Recommendation to the Shelf with:
+
+```bash
+pnpm new-recommendation --title "A Talk" --author "Grace Hopper" --format talk \
+  --link https://example.com/talk --note my-note-slug
+```
+
+Repeat `--author` for each author; `--note` is optional and must be the slug of one of your notes. The command writes `src/content/shelf/<slug>.md`, added today, with a placeholder Takeaway as its body: replace it with a few sentences on why the piece is worth someone's time. The build fails when a field is missing, the format is not `book`, `article` or `talk`, the date or link is invalid, the Takeaway is empty, or the note does not exist.
+
 To produce the static deployment output locally:
 
 ```bash
