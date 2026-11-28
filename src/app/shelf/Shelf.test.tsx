@@ -105,4 +105,24 @@ describe('Shelf', () => {
       expect(art.length).toBeLessThanOrEqual(20);
     }
   });
+
+  it('makes each spine a button named by its title, closed by default', () => {
+    const html = renderShelf();
+
+    for (const { title } of ALL) {
+      expect(html).toMatch(
+        new RegExp(`<button[^>]*aria-expanded="false"[^>]*>(?:(?!</button>).)*${title}`, 's')
+      );
+    }
+    expect(html).not.toContain('aria-expanded="true"');
+  });
+
+  it('marks only the opened spine as expanded', () => {
+    const html = renderShelf({ initialOpenSlug: ARTICLE.slug });
+
+    expect(html.match(/aria-expanded="true"/g)).toHaveLength(1);
+    expect(html).toMatch(
+      new RegExp(`<button[^>]*aria-expanded="true"[^>]*>(?:(?!</button>).)*${ARTICLE.title}`, 's')
+    );
+  });
 });
