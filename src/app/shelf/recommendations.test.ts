@@ -251,3 +251,10 @@ describe('formatDateLine', () => {
     );
   });
 });
+
+
+describe('the Shelf folder', () => {
+  it('holds valid Recommendations', () => {
+    expect(readRecommendations().length).toBeGreaterThan(0);
+  });
+});
