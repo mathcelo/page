@@ -53,6 +53,13 @@ interface SpineGlide {
  *
  * The global reduced-motion rule turns the transition off, so spines jump straight to their new
  * place.
+ *
+ * Args:
+ *   openSlug: Slug of the open Recommendation, if any; a change glides the spines.
+ *   pickedFormat: The Format filter, if any; a change glides the spines.
+ *
+ * Returns:
+ *   The ref for the bookcase element and the function to call before each change.
  */
 export const useSpineGlide = (
   openSlug: string | undefined,

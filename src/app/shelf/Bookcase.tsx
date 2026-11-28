@@ -14,6 +14,10 @@ const svgTile = (widthPx: number, heightPx: number, body: string): string => {
   return `url("data:image/svg+xml,${encodeURIComponent(`${svg}${body}</svg>`)}")`;
 };
 
+/**
+ * The site's JetBrains Mono is a web font, which an SVG data URI cannot load, so the bookcase's
+ * characters fall back to the system monospace faces.
+ */
 const character = (text: string, baselinePx: number): string =>
   `<text y='${baselinePx}' font-family='ui-monospace, Menlo, monospace' font-size='12' ` +
   `fill='${PALETTE.ink}'>${text}</text>`;

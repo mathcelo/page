@@ -51,7 +51,16 @@ const edge = (corner: string, width: number): SpineLine => ({
   innerIsFrame: true,
 });
 
-/** Lays out a spine of `heightLines`; one blank line separates the title from the marks. */
+/**
+ * Lays out a spine's ASCII art, with one blank line between the title and the marks.
+ *
+ * Args:
+ *   format: The Format, which sets the spine's width and marks.
+ *   heightLines: How many lines tall the spine is, edges included.
+ *
+ * Returns:
+ *   Every line of the art, top to bottom, and the run of lines the sideways title fills.
+ */
 export const spineLayout = (format: Format, heightLines: number): SpineLayout => {
   const { innerWidth: width, headerMarks, footerMarks } = FORMAT_FACTS[format];
   const header = headerMarks.map(framed);
@@ -91,7 +100,15 @@ const titleHash = (title: string): number => {
 const pickFromHash = (hash: number, slice: number, count: number): number =>
   Math.floor(hash / 4 ** slice) % count;
 
-/** A spine 14 to 20 lines tall with one of the site colours for its frame. */
+/**
+ * Derives how a spine looks from its title, so the Shelf is the same on every build.
+ *
+ * Args:
+ *   title: The Recommendation's title.
+ *
+ * Returns:
+ *   A height of 14 to 20 lines and one of the frame colours.
+ */
 export const spineLooks = (title: string): SpineLooks => {
   const hash = titleHash(title);
   return {
@@ -107,7 +124,16 @@ const restingLean = (hash: number): number => {
   return direction * (6 + pickFromHash(hash, 5, 4) * 2);
 };
 
-/** Lean in degrees for each title in Shelf order, never two leaning books in a row. */
+/**
+ * Derives how far each book leans from its title, never two leaning books in a row.
+ *
+ * Args:
+ *   titles: Every Recommendation's title, in Shelf order.
+ *
+ * Returns:
+ *   One lean in degrees per title, in the same order: 0 for upright, 6 to 12 either way for
+ *   about one book in six, positive leaning right.
+ */
 export const leanDegreesFor = (titles: string[]): number[] => {
   const leans: number[] = [];
   let previousLean = 0;

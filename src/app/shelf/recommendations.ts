@@ -90,7 +90,10 @@ const readTakeaway = (content: string, filename: string): string => {
   return takeaway;
 };
 
-/** A note may only point at one of Marcelo's Notes: notes from other publishers have no page. */
+/**
+ * A Recommendation may only point at one of Marcelo's Notes: notes from other publishers have no
+ * page.
+ */
 const readNoteSlug = (
   frontmatter: Frontmatter,
   filename: string,
