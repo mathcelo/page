@@ -12,7 +12,9 @@ import {
 
 const SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 const DIMMED_OPACITY = 0.16;
-const OPEN_TILT = 'translate(-3px, -8px) rotate(-9deg)';
+/** An open book tilts towards its panel, so it never swings into the book on its left. */
+const OPEN_TILT_DEGREES = 9;
+const OPEN_LIFT_PX = 8;
 
 interface SpineProps {
   recommendation: Recommendation;
@@ -75,9 +77,14 @@ const SidewaysTitle = ({ title, format, layout }: {
   </span>
 );
 
-/** An open book tilts out around its bottom-left corner; a leaning one rests on its low corner. */
+/** An open book lifts and tilts out to the right; a leaning one rests on its low corner. */
 const tiltStyle = (open: boolean, leanDegrees: number): React.CSSProperties => {
-  if (open) return { transform: OPEN_TILT, transformOrigin: 'bottom left' };
+  if (open) {
+    return {
+      transform: `translateY(-${OPEN_LIFT_PX}px) rotate(${OPEN_TILT_DEGREES}deg)`,
+      transformOrigin: 'bottom right',
+    };
+  }
   if (leanDegrees === 0) return {};
   return {
     transform: `rotate(${leanDegrees}deg)`,
@@ -85,7 +92,7 @@ const tiltStyle = (open: boolean, leanDegrees: number): React.CSSProperties => {
   };
 };
 
-/** Room beside a leaning book so its top clears the neighbour it leans towards. */
+/** Room beside a leaning or open book so its top clears what it leans towards. */
 const leanRoom = (heightLines: number, leanDegrees: number): React.CSSProperties => {
   const leanRadians = (Math.abs(leanDegrees) * Math.PI) / 180;
   const roomPx = Math.round(heightLines * LINE_PX * Math.sin(leanRadians));
@@ -110,11 +117,12 @@ const Spine = ({
   const { heightLines, frameColour } = spineLooks(title);
   const layout = spineLayout(format, heightLines);
   const upright = !open && leanDegrees === 0;
+  const tiltDegrees = open ? OPEN_TILT_DEGREES : leanDegrees;
   return (
     <div
       data-glide={slug}
       className='flex items-end'
-      style={{ height: ROW_HEIGHT_PX, ...leanRoom(heightLines, leanDegrees) }}
+      style={{ height: ROW_HEIGHT_PX, ...leanRoom(heightLines, tiltDegrees) }}
     >
       <button
         type='button'
@@ -129,7 +137,7 @@ const Spine = ({
         className={[
           'relative block text-left',
           open ? 'z-10 bg-surface' : '',
-          upright ? 'hover:-translate-y-1' : '',
+          upright ? 'motion-safe:hover:-translate-y-1' : '',
         ].join(' ')}
       >
         <SpineArt lines={layout.lines} frameColour={frameColour} />
