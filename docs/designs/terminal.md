@@ -30,8 +30,10 @@ facts first.
   names; only items that already exist and link somewhere public.
 - **Legibility over theatre.** Prompts (`~ $ cat background.txt`) are `aria-hidden` set
   dressing; every heading's accessible name is the plain label (`# background`,
-  `# selected work`). No typing animation; the only motion is a blinking cursor at the end of
-  the home page, disabled under `prefers-reduced-motion`.
+  `# selected work`). No typing animation. Motion is limited to a blinking cursor at the end of
+  the home page and the Shelf's book motion: a spine tilts out when opened and lifts on hover,
+  spines glide to their new places when the Shelf reflows, and the opened panel reveals left to
+  right and ends in a blinking cursor. All of it is off under `prefers-reduced-motion`.
 - **Type rule.** JetBrains Mono is the primary face (names, headings, facts, metadata, nav).
   Space Grotesk is used only for running prose of a sentence or more: bios, job and project
   descriptions, the notes intro and note bodies.
