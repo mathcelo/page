@@ -197,6 +197,24 @@ describe('Shelf', () => {
     expect(html).toContain('Care about your craft.');
   });
 
+  it('shows each blank-line separated Takeaway paragraph as its own paragraph', () => {
+    const takeaway =
+      'Care about your craft.\nThink about your work.\n\n  \nDo not live with **broken** windows.';
+    const html = renderShelf({
+      recommendations: [{ ...BOOK, takeaway }],
+      initialOpenSlug: BOOK.slug,
+    });
+
+    const paragraphs = Array.from(
+      html.matchAll(/<p class="[^"]*font-sans[^"]*">([\s\S]*?)<\/p>/g),
+      (match) => match[1]
+    );
+    expect(paragraphs).toEqual([
+      'Care about your craft.\nThink about your work.',
+      'Do not live with **broken** windows.',
+    ]);
+  });
+
   it('says when Marcelo read a book or article', () => {
     expect(renderShelf({ initialOpenSlug: BOOK.slug })).toContain('I read it in Nov 2026');
     expect(renderShelf({ initialOpenSlug: ARTICLE.slug })).toContain('I read it in Oct 2026');

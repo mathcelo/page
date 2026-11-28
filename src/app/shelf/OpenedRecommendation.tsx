@@ -6,6 +6,9 @@ import { formatDateLine, type Recommendation } from '@/app/shelf/recommendation'
 
 const LINK_STYLE = 'text-teal hover:text-rust';
 
+/** Blank lines, which may hold spaces, separate the Takeaway's paragraphs. */
+const PARAGRAPH_BREAK = /\n[ \t]*\n\s*/;
+
 interface OpenedRecommendationProps {
   recommendation: Recommendation;
   /** Matches the bookcase row, so the panel sits on the shelf beside the tilted spine. */
@@ -40,7 +43,9 @@ const OpenedRecommendation = ({
         {recommendation.authors.join(', ')} · {recommendation.format}
       </p>
       <p className='mt-0.5 text-meta'>{formatDateLine(recommendation)}</p>
-      <p className='mt-2 font-sans text-sm leading-[1.6] text-copy'>{recommendation.takeaway}</p>
+      {recommendation.takeaway.split(PARAGRAPH_BREAK).map((paragraph, index) => (
+        <p key={index} className='mt-2 font-sans text-sm leading-[1.6] text-copy'>{paragraph}</p>
+      ))}
       <p className='mt-2 flex flex-wrap gap-x-4'>
         <a
           href={recommendation.link}
