@@ -13,7 +13,9 @@ import { leanDegreesFor } from '@/app/shelf/spines';
 
 interface ShelfProps {
   recommendations: Recommendation[];
+  /** Test seam: the Format filter to start with. */
   initialFormat?: Format | undefined;
+  /** Test seam: the slug of the Recommendation to start open. */
   initialOpenSlug?: string | undefined;
   /** The page header, shown under the `ls -t shelf/` prompt. */
   children?: React.ReactNode;
@@ -30,8 +32,9 @@ const scrollIntoViewGently = (element: HTMLElement | null): void => {
 /**
  * Every Recommendation as an ASCII book spine on an ASCII bookcase, in the order given.
  *
- * `initialFormat` and `initialOpenSlug` set the starting filter and open book; the page passes
- * neither.
+ * `initialFormat` and `initialOpenSlug` set the starting filter and open book. They are the test
+ * seam: a static render cannot click, so tests pass them to render a filtered Shelf or an opened
+ * book. The page passes neither.
  */
 const Shelf = ({
   recommendations,
