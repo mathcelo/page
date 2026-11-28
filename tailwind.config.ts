@@ -2,6 +2,8 @@ import typography from '@tailwindcss/typography';
 import type { Config } from 'tailwindcss';
 import defaultTheme from 'tailwindcss/defaultTheme';
 
+import { PALETTE } from './src/app/palette';
+
 const config: Config = {
   content: [
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
@@ -13,12 +15,23 @@ const config: Config = {
         blink: {
           '50%': { opacity: '0' },
         },
+        'split-open': {
+          from: { clipPath: 'inset(0 100% 0 0)' },
+          to: { clipPath: 'inset(0 0 0 0)' },
+        },
+        'page-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
       },
       animation: {
         blink: 'blink 1.1s steps(1, end) infinite',
+        // The Shelf opening beside a book, with a slight spring.
+        'split-open': 'split-open 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both',
+        'page-in': 'page-in 240ms 200ms ease-out both',
       },
       boxShadow: {
-        window: '8px 8px 0 #D8E2E4',
+        window: `8px 8px 0 ${PALETTE.rule}`,
         // Layered soft shadows read as natural depth; a single shadow looks flat.
         photo:
           '0 1px 2px rgb(0 0 0 / 0.12), 0 4px 8px rgb(0 0 0 / 0.12), ' +
@@ -30,37 +43,7 @@ const config: Config = {
         wide: '861px',
       },
 
-      colors: {
-        // === Surfaces ===
-        canvas: '#F1F5F6',
-        surface: '#FFFFFF',
-
-        // === Text ===
-        ink: '#0F1E22',
-        'ink-muted': '#2C3B3E',
-        copy: '#48595D',
-        // Darkened from the design's #6A7C80 to clear WCAG AA at the 11-12px
-        // sizes this is used at (4.87:1 on canvas, 5.35:1 on surface).
-        meta: '#5C6E72',
-
-        // === Rules and borders ===
-        rule: '#D8E2E4',
-        'rule-faint': '#E9F0F1',
-        'rule-heavy': '#C5D4D7',
-        'rule-marker': '#9FB3B7',
-
-        // === Accent (cyan) ===
-        // accent-hover is a background only; as text it does not meet AA.
-        accent: '#00B7CD',
-        'accent-hover': '#00A0B4',
-        'accent-ink': '#04262C',
-        'accent-wash': '#B8ECF3',
-
-        // === Links and highlights ===
-        teal: '#056676',
-        // Darkened from the design's #C4603C to clear AA at 11.5px.
-        rust: '#A94E2E',
-      },
+      colors: PALETTE,
 
       fontFamily: {
         sans: ['var(--font-space-grotesk)', ...defaultTheme.fontFamily.sans],

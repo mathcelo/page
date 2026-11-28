@@ -1,0 +1,63 @@
+import React from 'react';
+
+import {
+  FORMAT_FACTS,
+  FORMATS,
+  type Format,
+  type Recommendation,
+} from '@/app/shelf/recommendation';
+import { legendMark } from '@/app/shelf/spines';
+
+const buttonClass = (pressed: boolean): string =>
+  [
+    'flex items-center gap-2 border px-2 py-1',
+    pressed ? 'border-ink bg-ink text-surface' : 'border-rule hover:border-ink',
+  ].join(' ');
+
+interface FormatFilterProps {
+  recommendations: Recommendation[];
+  picked: Format | undefined;
+  onPick: (format: Format | undefined) => void;
+}
+
+/**
+ * The Format filter, which doubles as the legend: each Format's spine mark and count.
+ *
+ * Single-select; picking the pressed Format again, or "all", clears it.
+ */
+const FormatFilter = ({
+  recommendations,
+  picked,
+  onPick,
+}: FormatFilterProps): React.ReactElement => (
+  <div className='flex flex-wrap items-center gap-x-1 gap-y-2 text-xs'>
+    <button
+      type='button'
+      onClick={() => onPick(undefined)}
+      aria-pressed={picked === undefined}
+      className={buttonClass(picked === undefined)}
+    >
+      all {recommendations.length}
+    </button>
+    {FORMATS.map((format) => {
+      const pressed = picked === format;
+      const matching = recommendations.filter((recommendation) => recommendation.format === format);
+      return (
+        <button
+          key={format}
+          type='button'
+          onClick={() => onPick(pressed ? undefined : format)}
+          aria-pressed={pressed}
+          className={buttonClass(pressed)}
+        >
+          <span aria-hidden='true' className={pressed ? 'text-accent-wash' : 'text-teal'}>
+            {legendMark(format)}
+          </span>
+          {FORMAT_FACTS[format].plural} {matching.length}
+        </button>
+      );
+    })}
+  </div>
+);
+
+export default FormatFilter;

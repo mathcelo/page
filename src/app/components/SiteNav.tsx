@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: '/', label: 'home' },
   { href: '/about', label: 'about' },
   { href: '/notes', label: 'notes' },
+  { href: '/shelf', label: 'shelf' },
 ] as const;
 
 const isActive = (pathname: string, href: string): boolean =>
