@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AUTHOR_NAME } from '@/content/resume';
 import {
   formatNoteDate,
+  noteHref,
   readNoteBySlug,
   readNotes,
   readOwnNotes,
@@ -385,5 +386,21 @@ describe('formatNoteDate', () => {
 
   it('formats in UTC so late-evening timestamps keep their day', () => {
     expect(formatNoteDate('2026-01-15T23:59:00.000Z')).toBe('Jan 15, 2026');
+  });
+});
+
+describe('noteHref', () => {
+  it("gives Marcelo's note its page on this site", () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'mine.mdx', COMPLETE_FRONTMATTER);
+
+    expect(readNotes(directory).map(noteHref)).toEqual(['/notes/mine/']);
+  });
+
+  it('gives a note from another publisher its url', () => {
+    const directory = makeFixtureDirectory();
+    writeFixtureNote(directory, 'linked.mdx', OTHER_PUBLISHER_FRONTMATTER);
+
+    expect(readNotes(directory).map(noteHref)).toEqual([TRAIL_OF_BITS_URL]);
   });
 });

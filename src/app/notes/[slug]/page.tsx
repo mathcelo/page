@@ -8,6 +8,7 @@ import rehypeSlug from 'rehype-slug';
 import {
   NOTES_CONTENT_DIRECTORY,
   formatNoteDate,
+  formatNoteTags,
   readNoteBySlug,
   readOwnNotes,
 } from '@/app/notes/notes';
@@ -61,7 +62,7 @@ const NoteHeader = ({ note }: { note: OwnNote }): React.ReactElement => (
     </p>
     <div className='mt-5 flex flex-wrap gap-x-4 gap-y-2 text-[0.8125rem]'>
       <time dateTime={note.date} className='text-meta'>{formatNoteDate(note.date)}</time>
-      {note.tags.length > 0 && <span className='text-teal'>{note.tags.join(' · ')}</span>}
+      {note.tags.length > 0 && <span className='text-teal'>{formatNoteTags(note.tags)}</span>}
     </div>
     <h1 className={[
       'mt-4 text-[clamp(2.25rem,6vw,3.75rem)] font-medium leading-[1.05]',

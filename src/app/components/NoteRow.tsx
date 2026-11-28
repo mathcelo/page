@@ -1,7 +1,7 @@
 import React from 'react';
 import AuthorList from '@/app/components/AuthorList';
 import ListingEntry from '@/app/components/ListingEntry';
-import { formatNoteDate } from '@/app/notes/notes';
+import { formatNoteDate, formatNoteTags, noteHref } from '@/app/notes/notes';
 import type { Note } from '@/app/notes/notes';
 import { AUTHOR_NAME } from '@/content/resume';
 
@@ -19,7 +19,7 @@ const NoteMeta = ({ note }: { note: Note }): React.ReactElement => (
     {note.publisher !== AUTHOR_NAME && (
       <span className='block text-rust'>{note.publisher}</span>
     )}
-    {note.tags.length > 0 && <span className='block text-teal'>{note.tags.join(' · ')}</span>}
+    {note.tags.length > 0 && <span className='block text-teal'>{formatNoteTags(note.tags)}</span>}
   </>
 );
 
@@ -39,7 +39,7 @@ const NoteDetail = ({ note }: { note: Note }): React.ReactElement => (
  */
 const NoteRow = ({ note, headingLevel }: NoteRowProps): React.ReactElement => (
   <ListingEntry
-    href={note.kind === 'own' ? `/notes/${note.slug}` : note.url}
+    href={noteHref(note)}
     title={note.title}
     meta={<NoteMeta note={note} />}
     detail={<NoteDetail note={note} />}
