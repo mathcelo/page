@@ -6,7 +6,7 @@ interface PostImageProps {
 }
 
 /**
- * Renders markdown images inside blog posts. Uses span wrappers rather than
+ * Renders markdown images inside notes. Uses span wrappers rather than
  * `figure` because MDX nests images within paragraphs, where block elements
  * are invalid HTML.
  */

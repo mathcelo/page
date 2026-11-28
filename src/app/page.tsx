@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import React from 'react';
-import { formatPostDate } from '@/app/blog/posts';
+import { formatNoteDate } from '@/app/notes/notes';
 import AuthorList from '@/app/components/AuthorList';
 import CommandHeading from '@/app/components/CommandHeading';
 import ContactList from '@/app/components/ContactList';
@@ -63,20 +63,20 @@ const SelectedWork = (): React.ReactElement => (
   <section aria-labelledby='selected-work'>
     <CommandHeading id='selected-work' command='ls work/selected/' label='selected work' />
     <ul className='mt-5 border-b border-rule'>
-      {EXTERNAL_WRITING.map((post) => (
+      {EXTERNAL_WRITING.map((entry) => (
         <ListingEntry
-          key={post.url}
-          href={post.url}
-          title={post.title}
-          meta={<>{post.source} blog<br />{formatPostDate(post.date)}</>}
-          detail={<AuthorList authors={post.authors} />}
+          key={entry.url}
+          href={entry.url}
+          title={entry.title}
+          meta={<>{entry.source} blog<br />{formatNoteDate(entry.date)}</>}
+          detail={<AuthorList authors={entry.authors} />}
           headingLevel='h3'
           external
         />
       ))}
     </ul>
     <p className='mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm'>
-      <Link href='/blog' className={PROSE_LINK}>all notes →</Link>
+      <Link href='/notes' className={PROSE_LINK}>all notes →</Link>
       <Link href='/about' className={PROSE_LINK}>
         experience, projects &amp; publications →
       </Link>

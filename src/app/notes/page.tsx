@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
 import React from 'react';
-import { formatPostDate, listPostFilenames, readPost } from '@/app/blog/posts';
+import { formatNoteDate, readNotes } from '@/app/notes/notes';
 import AuthorList from '@/app/components/AuthorList';
 import ListingEntry from '@/app/components/ListingEntry';
 import ShellPrompt from '@/app/components/ShellPrompt';
 import { EXTERNAL_WRITING } from '@/content/resume';
 
-const BLOG_INTRO =
+const NOTES_INTRO =
   'A running collection of work and ideas.';
 
 export const metadata: Metadata = {
   title: 'Notes',
-  description: BLOG_INTRO,
+  description: NOTES_INTRO,
 };
 
 const EntryMeta = ({ date, source, tags }: {
@@ -20,16 +20,14 @@ const EntryMeta = ({ date, source, tags }: {
   tags: readonly string[];
 }): React.ReactElement => (
   <>
-    <time dateTime={date}>{formatPostDate(date)}</time>
+    <time dateTime={date}>{formatNoteDate(date)}</time>
     {source && <span className='block text-rust'>{source}</span>}
     {tags.length > 0 && <span className='block text-teal'>{tags.join(' · ')}</span>}
   </>
 );
 
-const BlogIndexPage = (): React.ReactElement => {
-  const posts = listPostFilenames()
-    .map((filename) => readPost(filename))
-    .sort((left, right) => right.date.localeCompare(left.date));
+const NotesIndexPage = (): React.ReactElement => {
+  const notes = readNotes();
 
   return (
     <div className='px-5 py-10 compact:px-10 compact:py-14'>
@@ -41,7 +39,7 @@ const BlogIndexPage = (): React.ReactElement => {
         Notes
       </h1>
       <p className='mt-4 max-w-[48ch] font-sans text-lg leading-[1.7] text-copy'>
-        {BLOG_INTRO}
+        {NOTES_INTRO}
       </p>
       <div
         aria-hidden='true'
@@ -54,32 +52,32 @@ const BlogIndexPage = (): React.ReactElement => {
         <span>title</span>
       </div>
       <ul className='mt-10 border-b border-rule wide:mt-0'>
-        {EXTERNAL_WRITING.map((post) => (
+        {EXTERNAL_WRITING.map((entry) => (
           <ListingEntry
-            key={post.url}
-            href={post.url}
-            title={post.title}
+            key={entry.url}
+            href={entry.url}
+            title={entry.title}
             meta={
               <EntryMeta
-                date={post.date}
-                source={post.source}
-                tags={post.tags}
+                date={entry.date}
+                source={entry.source}
+                tags={entry.tags}
               />
             }
-            detail={<AuthorList authors={post.authors} />}
+            detail={<AuthorList authors={entry.authors} />}
             headingLevel='h2'
             external
           />
         ))}
-        {posts.map((post) => (
+        {notes.map((note) => (
           <ListingEntry
-            key={post.slug}
-            href={`/blog/${post.slug}`}
-            title={post.title || post.slug}
+            key={note.slug}
+            href={`/notes/${note.slug}`}
+            title={note.title}
             meta={
-              <EntryMeta date={post.date} tags={post.tags} />
+              <EntryMeta date={note.date} tags={note.tags} />
             }
-            detail={post.excerpt}
+            detail={note.excerpt}
             headingLevel='h2'
           />
         ))}
@@ -88,4 +86,4 @@ const BlogIndexPage = (): React.ReactElement => {
   );
 };
 
-export default BlogIndexPage;
+export default NotesIndexPage;
