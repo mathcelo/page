@@ -71,6 +71,14 @@ const spineArt = (html: string): string[][] =>
     decodeEntities((match[1] ?? '').replaceAll(/<[^>]+>/g, '')).split('\n')
   );
 
+/** Every button, from its opening tag to its closing tag. */
+const buttons = (html: string): string[] =>
+  Array.from(html.matchAll(/<button(?:(?!<\/button>)[\s\S])*<\/button>/g), (match) => match[0]);
+
+/** The first button whose content includes `text`. */
+const buttonWith = (html: string, text: string): string =>
+  buttons(html).find((button) => button.includes(text)) ?? '';
+
 describe('Shelf', () => {
   it('draws a book with === bands near the top and bottom', () => {
     const [art = []] = spineArt(renderShelf({ recommendations: [BOOK] }));
@@ -110,9 +118,7 @@ describe('Shelf', () => {
     const html = renderShelf();
 
     for (const { title } of ALL) {
-      expect(html).toMatch(
-        new RegExp(`<button[^>]*aria-expanded="false"[^>]*>(?:(?!</button>).)*${title}`, 's')
-      );
+      expect(buttonWith(html, `>${title}<`)).toContain('aria-expanded="false"');
     }
     expect(html).not.toContain('aria-expanded="true"');
   });
@@ -121,8 +127,52 @@ describe('Shelf', () => {
     const html = renderShelf({ initialOpenSlug: ARTICLE.slug });
 
     expect(html.match(/aria-expanded="true"/g)).toHaveLength(1);
-    expect(html).toMatch(
-      new RegExp(`<button[^>]*aria-expanded="true"[^>]*>(?:(?!</button>).)*${ARTICLE.title}`, 's')
+    expect(buttonWith(html, `>${ARTICLE.title}<`)).toContain('aria-expanded="true"');
+  });
+
+  it('shows each Format in the legend with its mark and count', () => {
+    const html = renderShelf({ recommendations: [BOOK, ARTICLE, TALK, { ...TALK, slug: 'two' }] });
+
+    expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*>all 4<\/button>/);
+    expect(buttonWith(html, '>|===|')).toMatch(/aria-pressed="false"[\s\S]*books 1/);
+    expect(buttonWith(html, '>|~~|')).toMatch(/aria-pressed="false"[\s\S]*articles 1/);
+    expect(buttonWith(html, '>|[ ]|')).toMatch(/aria-pressed="false"[\s\S]*talks 2/);
+  });
+
+  it('lists the whole Shelf in the prompt when no Format is picked', () => {
+    const html = renderShelf();
+
+    expect(html).toContain('>ls -t shelf/<');
+    expect(html).not.toContain('grep');
+  });
+
+  it('greps the prompt and presses the picked Format', () => {
+    const html = renderShelf({ initialFormat: 'talk' });
+
+    expect(html).toContain('>ls -t shelf/ | grep talk<');
+    expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*>all 3<\/button>/);
+    expect(buttonWith(html, '>|[ ]|')).toMatch(/aria-pressed="true"[\s\S]*talks 1/);
+  });
+
+  it('dims the other Formats but keeps them on the Shelf', () => {
+    const html = renderShelf({ initialFormat: 'talk' });
+    const opacityOf = (title: string): string | undefined =>
+      /opacity:([0-9.]+)/.exec(buttonWith(html, `>${title}<`))?.[1];
+
+    expect(spineArt(html)).toHaveLength(3);
+    expect(opacityOf(BOOK.title)).toBe('0.16');
+    expect(opacityOf(ARTICLE.title)).toBe('0.16');
+    expect(opacityOf(TALK.title)).toBe('1');
+  });
+
+  it('renders what the page puts under the prompt', () => {
+    const html = renderToStaticMarkup(
+      <Shelf recommendations={ALL}>
+        <h1>Shelf</h1>
+      </Shelf>
     );
+
+    expect(html.indexOf('ls -t shelf/')).toBeLessThan(html.indexOf('<h1>Shelf</h1>'));
+    expect(html.indexOf('<h1>Shelf</h1>')).toBeLessThan(html.indexOf('all 3'));
   });
 });

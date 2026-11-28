@@ -55,6 +55,8 @@ const HEIGHT_LINES = 16;
 interface SpineProps {
   recommendation: Recommendation;
   open: boolean;
+  /** Set when a Format filter is on and this Recommendation is another Format. */
+  dimmed: boolean;
   onToggle: () => void;
 }
 
@@ -106,7 +108,7 @@ const SidewaysTitle = ({ title, format, layout }: {
 );
 
 /** A Recommendation drawn as an ASCII book spine; pressing it opens or closes the book. */
-const Spine = ({ recommendation, open, onToggle }: SpineProps): React.ReactElement => {
+const Spine = ({ recommendation, open, dimmed, onToggle }: SpineProps): React.ReactElement => {
   const { format, title } = recommendation;
   const layout = spineLayout(format, HEIGHT_LINES);
   return (
@@ -115,6 +117,7 @@ const Spine = ({ recommendation, open, onToggle }: SpineProps): React.ReactEleme
       onClick={onToggle}
       aria-expanded={open}
       title={title}
+      style={{ opacity: dimmed ? 0.16 : 1 }}
       className='relative block text-left'
     >
       <SpineArt lines={layout.lines} />
