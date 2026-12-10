@@ -133,11 +133,11 @@ describe('readRecommendations validation', () => {
     writeRecommendation(directory, 'typo.md', completeFrontmatter({ format }));
 
     expect(() => readRecommendations(directory)).toThrow(
-      "typo.md: frontmatter 'format' must be one of book, article, talk"
+      "typo.md: frontmatter 'format' must be one of book, article, talk, repository"
     );
   });
 
-  it.each(['book', 'article', 'talk'])("accepts format '%s'", (format) => {
+  it.each(['book', 'article', 'talk', 'repository'])("accepts format '%s'", (format) => {
     const directory = makeFixtureDirectory();
     writeRecommendation(directory, 'fine.md', completeFrontmatter({ format }));
 
