@@ -1,14 +1,17 @@
-/** What a Recommendation is. An academic paper counts as an article. */
-export type Format = 'book' | 'article' | 'talk';
+/** Every Format, in the order the Shelf lists them. */
+export const FORMATS = ['book', 'article', 'talk', 'repository'] as const;
 
-/** A book, article or talk by someone else that Marcelo finished and judged worth it. */
+/** What a Recommendation is. An academic paper counts as an article. */
+export type Format = (typeof FORMATS)[number];
+
+/** Something by someone else that Marcelo judged worth exploring. */
 export interface Recommendation {
   /** Filename without the `.md` extension. */
   slug: string;
   title: string;
   authors: string[];
   format: Format;
-  /** Where to read or watch it. */
+  /** Where to find it. */
   link: string;
   /** The `YYYY-MM-DD` day it went on the Shelf, in UTC; orders the Shelf newest first. */
   added: string;
@@ -17,9 +20,6 @@ export interface Recommendation {
   /** Slug of a Note that discusses it at length, when there is one. */
   noteSlug?: string;
 }
-
-/** Every Format, in the order the Shelf lists them. */
-export const FORMATS: readonly Format[] = ['book', 'article', 'talk'];
 
 /** Whether a value read from a file or the command line names a Format. */
 export const isFormat = (value: unknown): value is Format =>
@@ -35,46 +35,52 @@ export interface FormatFacts {
   footerMarks: readonly string[];
   /** The Format's name for several of them, as the legend shows it. */
   plural: string;
-  /** How Marcelo took it in, as in "I read it in Nov 2026". */
-  finishedVerb: string;
+  /** Text before the month and year in an opened Recommendation. */
+  dateLabel: string;
 }
 
-/** Every per-Format fact, so a new Format is one entry here. */
+/** The spine, filter and date display for each Format. */
 export const FORMAT_FACTS: Record<Format, FormatFacts> = {
   book: {
     innerWidth: 3,
     headerMarks: ['==='],
     footerMarks: ['==='],
     plural: 'books',
-    finishedVerb: 'read',
+    dateLabel: 'I read it in',
   },
   article: {
     innerWidth: 2,
     headerMarks: ['~~'],
     footerMarks: [],
     plural: 'articles',
-    finishedVerb: 'read',
+    dateLabel: 'I read it in',
   },
   talk: {
     innerWidth: 3,
     headerMarks: ['[ ]', '---'],
     footerMarks: [],
     plural: 'talks',
-    finishedVerb: 'watched',
+    dateLabel: 'I watched it in',
+  },
+  repository: {
+    innerWidth: 3,
+    headerMarks: ['{ }'],
+    footerMarks: [],
+    plural: 'repositories',
+    dateLabel: 'Added in',
   },
 };
 
 /**
- * Builds the line in an opened Recommendation that says when Marcelo finished it, in UTC so
- * output does not depend on the build machine's timezone.
+ * Formats the date in an opened Recommendation in UTC for consistent output across builds.
  *
  * Args:
  *   recommendation: Its Format and the `YYYY-MM-DD` day it was added to the Shelf.
  *
  * Returns:
- *   "I read it in Nov 2026" for books and articles, "I watched it in Nov 2026" for talks.
+ *   The format's date label followed by the month and year.
  */
-export const finishedLine = ({
+export const recommendationDateLine = ({
   format,
   added,
 }: Pick<Recommendation, 'format' | 'added'>): string => {
@@ -83,5 +89,5 @@ export const finishedLine = ({
     month: 'short',
     timeZone: 'UTC',
   });
-  return `I ${FORMAT_FACTS[format].finishedVerb} it in ${month}`;
+  return `${FORMAT_FACTS[format].dateLabel} ${month}`;
 };

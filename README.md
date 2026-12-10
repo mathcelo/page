@@ -104,7 +104,7 @@ pnpm new-recommendation --title "A Talk" --author "Grace Hopper" --format talk \
   --link https://example.com/talk --note my-note-slug
 ```
 
-Repeat `--author` for each author; `--note` is optional and must be the slug of one of your notes. The command writes `src/content/shelf/<slug>.md`, added today, with a placeholder Takeaway as its body: replace it with a few sentences on why the piece is worth someone's time. The build fails when a field is missing, the format is not `book`, `article` or `talk`, the date or link is invalid, the Takeaway is empty, or the note does not exist.
+Use `book`, `article`, `talk` or `repository` for the format. Repeat `--author` for each author. The optional `--note` must match one of your note slugs. The command writes `src/content/shelf/<slug>.md` with today's date and a placeholder Takeaway. Replace the placeholder with a few sentences on why the recommendation is worth someone's time. The build checks for required fields, a supported format, a valid date and link, a nonempty Takeaway, and an existing note when specified.
 
 To produce the static deployment output locally:
 

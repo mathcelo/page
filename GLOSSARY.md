@@ -30,10 +30,9 @@ Trail of Bits. Only notes Marcelo publishes have their own page on this site.
 _Avoid_: Source, venue, blog
 
 **Recommendation**:
-A book, article or talk by someone else that Marcelo has finished and judged worth reading or
-watching, shown on this site. Not everything Marcelo reads or watches becomes one. It may point to
-one **Note** that discusses it at length. Every Recommendation has a title, a link, its authors, a
-**Format** and a **Takeaway**. It has no page of its own; it lives only on the **Shelf**.
+A book, article, talk or repository by someone else that Marcelo judged worth exploring.
+It lives on the **Shelf**, has a title, a link, its authors, a **Format** and a **Takeaway**,
+and may point to one **Note** that discusses it at length.
 _Avoid_: Reading, find, influence, source, post
 
 **Takeaway**:
@@ -46,6 +45,6 @@ All of Marcelo's **Recommendations**, newest first by the date each was added to
 _Avoid_: Bookshelf, library, readings
 
 **Format**:
-What a **Recommendation** is: a book, an article or a talk. Every Recommendation has exactly one.
+Each **Recommendation** has one Format drawn from books, articles, talks and repositories.
 An academic paper counts as an article.
 _Avoid_: Kind, type, medium

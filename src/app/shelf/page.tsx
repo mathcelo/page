@@ -3,7 +3,7 @@ import React from 'react';
 import Shelf from '@/app/shelf/Shelf';
 import { readRecommendations } from '@/app/shelf/recommendations';
 
-const SHELF_INTRO = 'Books, articles and talks I finished and think are worth your time.';
+const SHELF_INTRO = 'Books, articles, talks and repositories I think are worth your time.';
 
 export const metadata: Metadata = {
   title: 'Shelf',

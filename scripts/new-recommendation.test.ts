@@ -135,7 +135,7 @@ describe('parseRecommendationArguments', () => {
     const podcast = REQUIRED.map((value) => (value === 'talk' ? 'podcast' : value));
 
     expect(() => parseRecommendationArguments(podcast)).toThrow(
-      '--format must be one of book, article, talk; got "podcast"'
+      '--format must be one of book, article, talk, repository; got "podcast"'
     );
   });
 
